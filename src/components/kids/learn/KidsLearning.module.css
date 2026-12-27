@@ -1,0 +1,101 @@
+.shell > div {
+  min-height: auto;
+  background: var(--bg-page);
+}
+
+.shell > div > div {
+  max-inline-size: 1232px;
+  padding: var(--space-8) var(--space-4);
+}
+
+.shell > div > div > div:has(> aside) {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.shell aside > div {
+  position: static;
+  height: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: none;
+}
+
+.shell aside h2 {
+  text-align: start;
+  color: var(--text-primary);
+  font-size: var(--font-size-h5);
+}
+
+.shell aside nav a[aria-current='page'] {
+  background: var(--bg-brand-soft);
+  color: var(--text-brand);
+}
+
+.lesson > div > header {
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-surface);
+}
+
+.lesson > div > header h1 {
+  font-size: var(--font-size-h4);
+  color: var(--text-primary);
+}
+
+.lesson > div > header + div {
+  padding: 0;
+  border-radius: var(--radius-2xl);
+  border: 0;
+  background: var(--bg-brand-soft);
+  box-shadow: none;
+}
+
+.lesson > div > header + div :global([role='alert']) {
+  display: grid;
+  aspect-ratio: 16 / 9;
+  align-content: center;
+  justify-items: center;
+  border: 0;
+  background: var(--bg-brand-soft);
+  text-align: center;
+}
+
+.lesson > div > header + div :global([role='alert']) > svg {
+  color: var(--text-brand);
+}
+
+.lesson > div > header + div > article {
+  padding: var(--space-5);
+}
+
+.lesson nav a:last-child:not(:only-child) {
+  background: var(--accent-500);
+  color: var(--accent-foreground);
+}
+
+.lesson nav a:last-child:not(:only-child):hover {
+  background: var(--accent-600);
+}
+
+.lesson nav a:last-child:not(:only-child):active {
+  background: var(--accent-700);
+}
+
+@media (min-width: 768px) {
+  .shell > div > div {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell > div > div > div:has(> aside) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .shell aside {
+    inline-size: auto;
+  }
+}

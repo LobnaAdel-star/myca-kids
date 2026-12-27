@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-soft: var(--ring-soft);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+
+  --color-section-title: var(--section-title);
+  --color-logo-cyan: var(--logo-cyan);
+  --color-landing-navy: var(--landing-navy);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-muted: var(--landing-muted);
+  --color-landing-line: var(--landing-line);
+  --color-landing-subtle: var(--landing-subtle);
+  --color-landing-cyan: var(--landing-cyan);
+  --color-landing-sky: var(--landing-sky);
+  --color-landing-accent: var(--landing-accent);
+  --color-landing-accent-surface: var(--landing-accent-surface);
+  --color-landing-light: var(--landing-light);
+  --color-landing-lab-surface: var(--landing-lab-surface);
+  --color-landing-lab-ink: var(--landing-lab-ink);
+  --color-landing-lab-soft: var(--landing-lab-soft);
+  --color-landing-lab-note: var(--landing-lab-note);
+  --color-landing-lab-hint: var(--landing-lab-hint);
+  --color-landing-lab-eyebrow: var(--landing-lab-eyebrow);
+  --color-landing-lab-glow: var(--landing-lab-glow);
+  --color-landing-lab-frame: var(--landing-lab-frame);
+  --color-landing-lab-line: var(--landing-lab-line);
+  --color-landing-lab-divider: var(--landing-lab-divider);
+  --color-landing-lab-panel: var(--landing-lab-panel);
+  --color-landing-lab-panel-line: var(--landing-lab-panel-line);
+  --color-landing-lab-scenario-line: var(--landing-lab-scenario-line);
+  --color-landing-lab-card: var(--landing-lab-card);
+  --color-landing-lab-card-line: var(--landing-lab-card-line);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+
+  --color-secondary-50: var(--secondary-50);
+  --color-secondary-100: var(--secondary-100);
+  --color-secondary-200: var(--secondary-200);
+  --color-secondary-300: var(--secondary-300);
+  --color-secondary-400: var(--secondary-400);
+  --color-secondary-500: var(--secondary-500);
+  --color-secondary-600: var(--secondary-600);
+  --color-secondary-700: var(--secondary-700);
+  --color-secondary-800: var(--secondary-800);
+  --color-secondary-900: var(--secondary-900);
+
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-200: var(--accent-200);
+  --color-accent-300: var(--accent-300);
+  --color-accent-400: var(--accent-400);
+  --color-accent-500: var(--accent-500);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+
+  --color-neutral-0: var(--neutral-0);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  --ease-standard: var(--ease-standard);
+  --ease-emphasized: var(--ease-emphasized);
+}
+
+@layer base {
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  :focus-visible:not([data-focus-ring='custom']) {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee-row:hover .animate-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+body:has([data-landing-page]) [data-site-chrome] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-landing-page]) {
+    scroll-behavior: smooth;
+  }
+}
+
+.defer-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+
+/* Bootcamp landings: the assistant launcher (third-party <relay-widget>, closed shadow root)
+   shares the WhatsApp float's baseline in the opposite corner (whatsapp-button.tsx moves it
+   to the left). The widget only exposes --x / --y / --size: 44px on phones like the float,
+   20px from the edges. */
+@media (max-width: 639px) {
+  html[data-bootcamp-floats] relay-widget { --size: 44px !important; --y: 20px !important; --x: 20px !important; }
+}
+/* Until the widget reports it on the left (whatsapp-button.tsx sets html[data-relay-placed]),
+   the launcher stays transparent, so it never shows in the right corner first. */
+html[data-bootcamp-floats]:not([data-relay-placed]) relay-widget { opacity: 0 !important; }
+/* The framed pay step (/landing-pay, EmbeddedPayStep) sits inside a landing that already shows
+   the assistant launcher; GTM loads the widget in the frame too, so it is hidden there. */
+body:has([data-embedded-pay]) relay-widget { display: none !important; }

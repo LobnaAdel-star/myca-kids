@@ -1,0 +1,143 @@
+import type { CourseDetailLabels } from '@/components/course/detail/labels';
+
+export const kidsCourseDetailLabels: CourseDetailLabels = {
+  locale: 'ar',
+  numberLocale: 'ar-EG',
+  tabs: {
+    overview: 'نظرة عامة',
+    content: 'المحتوى',
+    reviews: 'التقييمات',
+  },
+  overview: {
+    emptyTitle: 'لا يوجد وصف بعد',
+    emptyDescription:
+      'لم يُضِف المعلّم نظرة عامة لهذه الدورة بعد. تفقّدوا تبويب المحتوى لتعرفوا ما فيها.',
+    categories: 'التصنيفات',
+    benefitsHeading: 'كل ما تحتاجونه لتنجحوا في هذه الدورة',
+    benefits: {
+      content: {
+        title: 'محتوى كامل ومحدّث',
+        description: 'منهج متكامل يشمل أحدث الأفكار والمهارات في هذا المجال.',
+      },
+      support: {
+        title: 'دعم ومساعدة مستمرة',
+        description: 'يمكنكم أن تسألوا المعلّمين مباشرةً أثناء الحصص.',
+      },
+      career: {
+        title: 'استعداد للمستقبل',
+        description: 'تعلّموا مهارات تفيدكم في مشاريعكم القادمة ومجالات الحياة الواسعة.',
+      },
+      certificate: {
+        title: 'شهادة معتمدة',
+        description: 'احصلوا على شهادة تفخرون بها وتُظهر إنجازكم للجميع.',
+      },
+    },
+    booklets: {
+      heading: 'كتيّبات مجانية مع هذه الدورة',
+      description: 'تُضاف إلى مكتبتكم تلقائيًا ما دام وصولكم إلى الدورة قائمًا.',
+    },
+    instructor: 'المعلّم',
+  },
+  curriculum: {
+    heading: 'محتوى الدورة',
+    emptyTitle: 'الدروس قيد التحضير',
+    emptyDescription: 'ما زال المعلّم يُجهّز دروس هذه الدورة. عودوا إلينا قريبًا!',
+    sectionSingular: 'قسم',
+    sectionPlural: 'أقسام',
+    itemSingular: 'عنصر',
+    itemPlural: 'عناصر',
+    itemTypes: {
+      lesson: 'درس',
+      quiz: 'اختبار',
+      assignment: 'واجب',
+    },
+    showAll: 'اعرضوا كل العناصر ({count})',
+    collapseAll: 'أخفوا الكل',
+    statusCompleted: 'أكملتموه',
+    statusPreview: 'معاينة مجانية',
+    statusAvailable: 'متاح',
+    statusSignIn: 'سجّلوا للوصول',
+    lockedLabel: 'مقفل — سجّلوا للوصول',
+  },
+  reviews: {
+    kinds: {
+      course: {
+        heading: 'آراء المتعلّمين',
+        signInTitle: 'سجّلوا الدخول لتقييم الدورة',
+        signInBody: 'التقييمات للمشتركين في الدورة فقط. سجّلوا الدخول لتكملوا.',
+        formTitle: 'أخبرونا برأيكم في الدورة',
+        gateTitle: 'التقييم متاح للمشتركين في الدورة',
+        gateBody:
+          'يمكنكم كتابة تقييم بعد الاشتراك في هذه الدورة. اشتركوا أولًا ثم عودوا هنا لتشاركوا رأيكم.',
+        emptyDescription: 'كونوا أول من يشارك رأيه في هذه الدورة.',
+      },
+      booklet: {
+        heading: 'آراء القرّاء',
+        signInTitle: 'سجّلوا الدخول لتقييم الكتيّب',
+        signInBody: 'التقييمات لقرّاء الكتيّب فقط. سجّلوا الدخول لتكملوا.',
+        formTitle: 'أخبرونا برأيكم في الكتيّب',
+        gateTitle: 'التقييم متاح لقرّاء الكتيّب',
+        gateBody:
+          'يمكنكم كتابة تقييم بعد الحصول على هذا الكتيّب. احصلوا عليه أولًا ثم عودوا هنا لتشاركوا رأيكم.',
+        emptyDescription: 'كونوا أول من يشارك رأيه في هذا الكتيّب.',
+      },
+    },
+    signIn: 'سجّلوا الدخول',
+    editingTitle: 'عدّلوا تقييمكم',
+    edit: 'تعديل',
+    remove: 'حذف',
+    deleteFailed: 'تعذّر حذف التقييم. حاولوا مرة أخرى.',
+    loadFailedTitle: 'تعذّر تحميل التقييمات',
+    loadFailedFallback: 'حاولوا تحديث الصفحة.',
+    emptyTitle: 'لا توجد تقييمات بعد',
+    noOtherReviews: 'لا توجد تقييمات أخرى في هذه الصفحة.',
+  },
+  enroll: {
+    checking: 'جارٍ التحقّق…',
+    progressLabel: 'نسبة إكمال الدورة',
+    progressAria: 'تقدّمكم في الدورة',
+    continueLearning: 'تابعوا التعلّم',
+    startLearning: 'ابدأوا التعلّم',
+    myCourses: 'دوراتي',
+    enrolling: 'جارٍ التسجيل…',
+    enrollFree: 'سجّلوا مجانًا',
+    enrollFailedTitle: 'تعذّر التسجيل',
+    enrollFailed: 'تعذّر إتمام التسجيل. حاولوا مرة أخرى بعد قليل.',
+    signInContinue: 'سجّلوا الدخول للمتابعة',
+    createAccount: 'أنشئوا حسابًا',
+  },
+  features: {
+    duration: 'المدة',
+    lectures: 'الدروس',
+    level: 'المستوى',
+    students: 'المسجّلون',
+    rating: 'التقييم',
+    noRatings: 'لا توجد تقييمات بعد',
+    levels: {
+      beginner: 'للمبتدئين',
+      intermediate: 'للمستوى المتوسّط',
+      advanced: 'للمتقدّمين',
+      all_levels: 'لكل المستويات',
+    },
+    durationUnits: {
+      minute: { one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة' },
+      hour: { one: 'ساعة', two: 'ساعتان', few: 'ساعات', many: 'ساعة' },
+      day: { one: 'يوم', two: 'يومان', few: 'أيام', many: 'يومًا' },
+      week: { one: 'أسبوع', two: 'أسبوعان', few: 'أسابيع', many: 'أسبوعًا' },
+      month: { one: 'شهر', two: 'شهران', few: 'أشهر', many: 'شهرًا' },
+    },
+    durationShort: {
+      hours: '{hours} س',
+      minutes: '{minutes} د',
+      hoursMinutes: '{hours} س {minutes} د',
+    },
+  },
+  cart: {
+    goToCourse: 'ادخلوا إلى الدورة',
+    inCart: 'في سلّتكم — أكملوا الشراء',
+    removeFromCart: 'احذفوها من السلّة',
+    addToCart: 'أضيفوها إلى السلّة',
+    buyNow: 'اشتروا الآن',
+    cartFull: 'السلّة ممتلئة — {count} دورة كحد أقصى',
+  },
+};
