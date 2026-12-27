@@ -11,6 +11,7 @@ export const kidsMessages = {
   navCta: 'استكشفوا الدورات',
   logoAlt: 'أكاديمية اتصالاتي للأطفال',
   footerNavLabel: 'روابط الأطفال',
+  footerAcademyTitle: 'تعرّف أكثر على أكاديمية اتصالاتي',
   hero: {
     eyebrow: 'أهلاً بكم في اتصالاتي للأطفال',
     titleLead: 'عقول صغيرة.',
