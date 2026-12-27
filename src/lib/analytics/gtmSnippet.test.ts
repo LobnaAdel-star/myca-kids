@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { gtmSnippet } from './gtmSnippet.ts';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { claritySnippet } from './clarity.ts';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { TRACKER_GAP_MS, deferredTrackerLoader } from './trackerLoader.ts';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { metaPixelSnippet } from '../metaPixel/pixel.ts';
 
 test('the snippet loads the container immediately, without waiting for an interaction', () => {

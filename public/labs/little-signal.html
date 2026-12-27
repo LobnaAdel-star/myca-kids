@@ -1,0 +1,1517 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Little Signal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: sunny coastal street with two real-looking cell sites (left), chunky signal-settings panel (right); stacks on phones.
+   Deliberately single (daytime) theme: the game world is always a sunny day. */
+:root{
+  color-scheme:light;
+  --bg:#eaf5f0; --surface:#ffffff; --surface-2:#f2f8f5; --line:#d1e2d9; --ink:#15322a; --ink-2:#566c64;
+  --brand:#14896d; --brand-deep:#0c6852; --brand-ink:#ffffff; --brand-soft:#ddf1e8;
+  --warn:#d27c14; --warn-soft:#fff0d4; --warn-tint:#fffaf0; --bad:#d6463f; --bad-soft:#fde2df;
+  --gold:#f2b51f; --scrim:rgba(14,38,31,.5); --shadow:rgba(30,60,50,.16);
+  --fiber:#f5c32c; --fiber-edge:#a77c0e; --jumper:#1c2227;
+  --font:"Baloo Bhaijaan 2","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hide{display:none!important}
+
+.app{max-width:1420px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;display:flex;flex-direction:column;gap:14px}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:17px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;transform:rotate(-5deg);box-shadow:0 4px 0 var(--brand-deep);flex:none}
+.logo svg{width:30px;height:30px}
+.brand h1{margin:0;font-size:30px;line-height:1;font-weight:800;letter-spacing:-.01em;text-align:start;unicode-bidi:isolate}
+.brand h1 span{color:var(--warn)}
+.brand p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.hud{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill .star{width:20px;height:20px;color:var(--gold)}
+.icon-btn{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;cursor:pointer;font-weight:800;font-size:16px;transition:transform .1s}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+@media (max-width:1020px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* stage */
+.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.mission{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1.5px solid var(--line)}
+.mi{width:46px;height:46px;border-radius:15px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.mi svg{width:24px;height:24px}
+.mission.bad .mi{background:var(--bad-soft);color:var(--bad)}
+.mission.win .mi{background:var(--gold);color:#3a2a00}
+.mission .txt{min-width:0;flex:1}
+.mission h2{margin:0;font-size:23px;line-height:1.15;font-weight:800;text-wrap:balance}
+.mission p{margin:2px 0 0;color:var(--ink-2)}
+.hint-btn{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:700;flex:none}
+.hint-btn svg{width:18px;height:18px;color:var(--warn)}
+
+.scene-wrap{position:relative;aspect-ratio:1000/560;width:100%;max-width:100%;direction:ltr;overflow:hidden;user-select:none;background:#9fd8f0}
+.scene-wrap>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;transform:translate(-50%,-50%)}
+.tag{background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:10px;padding:1px 10px;font-size:clamp(10px,1.4vw,15px);white-space:nowrap;font-weight:600;color:var(--ink)}
+.okdot{width:clamp(22px,3vw,34px);height:clamp(22px,3vw,34px);border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;border:3px solid #fff;transition:transform .3s}
+.okdot svg{width:60%;height:60%}
+.okdot.off{background:#f1f4f2;color:transparent;border-color:var(--line);transform:translate(-50%,-50%) scale(.8)}
+.zoom{height:clamp(30px,4.2vw,46px);border-radius:99px;background:#fff;border:2px solid var(--brand);display:flex;align-items:center;gap:6px;padding:0 clamp(8px,1.4vw,14px);cursor:pointer;box-shadow:0 3px 0 var(--brand-deep),0 6px 14px var(--shadow);color:var(--brand-deep);font-weight:800;font-size:clamp(11px,1.4vw,15px);white-space:nowrap;z-index:2}
+.zoom svg{width:clamp(16px,2.2vw,22px);height:clamp(16px,2.2vw,22px);flex:none}
+.zoom:hover{background:var(--brand-soft)}
+#scene .tower{cursor:zoom-in}
+/* call card */
+.callcard{position:absolute;left:2%;top:4%;z-index:3;display:flex;align-items:center;gap:10px;background:rgba(21,50,42,.94);color:#fff;border-radius:18px;padding:7px 14px 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.22);font-size:clamp(11px,1.4vw,15px);animation:ccIn .35s cubic-bezier(.3,1.4,.5,1)}
+.callcard[dir="rtl"]{padding:7px 7px 7px 14px}
+@keyframes ccIn{from{transform:translateY(-20px) scale(.9);opacity:0}}
+.callcard .cav{width:clamp(30px,4vw,44px);height:clamp(30px,4vw,44px);border-radius:50%;background:#f08a7a;display:grid;place-items:center;font-weight:800;font-size:1.2em;position:relative;flex:none}
+.callcard.ring .cav::after,.callcard.dial .cav::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #7fe3c6;animation:ringpulse 1s ease-out infinite}
+@keyframes ringpulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+.callcard .cci{min-width:0}
+.callcard b{display:block;line-height:1.15}
+.callcard small{display:block;opacity:.9;font-size:.9em}
+.callcard.conn small,.callcard.end small{color:#7fe3c6}
+.callcard.fail small{color:#ffb4ad}
+.callcard .cct{font-variant-numeric:tabular-nums;opacity:.85;direction:ltr}
+.callcard .eqz{display:none;gap:2px;align-items:flex-end;height:16px}
+.callcard.talk .eqz{display:flex}
+.eqz i{width:3px;height:100%;background:#7fe3c6;border-radius:2px;transform-origin:bottom;animation:eqz .45s ease-in-out infinite alternate}
+.eqz i:nth-child(2){animation-delay:-.15s}.eqz i:nth-child(3){animation-delay:-.3s}.eqz i:nth-child(4){animation-delay:-.08s}
+@keyframes eqz{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+/* signal flowing in the cables once a tower is on air */
+.flow{display:none;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:2 12}
+.flow.j{stroke:#9ff0d0;stroke-width:1.3}
+.tower.live .flow{display:inline;animation:flowc .9s linear infinite}
+@keyframes flowc{to{stroke-dashoffset:-14}}
+.call-btn{width:clamp(54px,8.5vw,86px);height:clamp(54px,8.5vw,86px);border-radius:28%;border:3px solid #fff;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 0 var(--brand-deep),0 10px 24px var(--shadow);transition:transform .12s;z-index:2}
+.call-btn svg{width:46%;height:46%}
+.call-btn:active{transform:translate(-50%,-46%)}
+.call-btn.ready{animation:pulse 1.6s ease-in-out infinite}
+.call-btn:disabled{opacity:.7;cursor:wait}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 var(--brand-deep),0 0 0 0 rgba(20,137,109,.55)}50%{box-shadow:0 5px 0 var(--brand-deep),0 0 0 16px rgba(20,137,109,0)}}
+.bubble{position:absolute;transform:translate(-50%,-100%) scale(.6);opacity:0;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:4px 12px;font-weight:700;font-size:clamp(11px,1.6vw,17px);max-width:42%;text-align:center;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:2}
+.bubble.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.bubble.right{transform:translate(-82%,-100%) scale(.6)}
+.bubble.right.show{transform:translate(-82%,-100%) scale(1)}
+.bubble[dir="rtl"]{direction:rtl}
+.toast{position:absolute;top:3%;left:50%;transform:translate(-50%,-160%);visibility:hidden;background:var(--ink);color:#fff;padding:6px 16px;border-radius:14px;font-weight:600;font-size:clamp(12px,1.6vw,16px);max-width:86%;text-align:center;transition:transform .3s cubic-bezier(.3,1.4,.5,1),visibility .3s;z-index:3}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast[dir="rtl"]{direction:rtl}
+.dist{background:var(--warn-soft);color:var(--ink);border:1.5px dashed var(--warn);border-radius:12px;padding:1px 12px;font-weight:700;font-size:clamp(10px,1.4vw,15px);white-space:nowrap}
+
+/* ---- scene paints & ambient life ---- */
+.sunrays{transform-origin:880px 80px;animation:spin 50s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{fill:#fff;animation:cloud 70s linear infinite}
+@keyframes cloud{from{transform:translateX(-260px)}to{transform:translateX(1280px)}}
+.flock{animation:fly 30s linear infinite}
+@keyframes fly{from{transform:translateX(-120px)}to{transform:translateX(1120px)}}
+.bird{stroke:#33414a;stroke-width:2.4;fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:flap .45s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.4)}}
+.boat{animation:boat 80s ease-in-out infinite alternate}
+@keyframes boat{to{transform:translateX(340px)}}
+.shine{stroke:#bfe8f7;stroke-width:2;stroke-linecap:round;stroke-dasharray:24 60;animation:shine 7s linear infinite;fill:none}
+@keyframes shine{to{stroke-dashoffset:-168}}
+.sway{transform-box:fill-box;transform-origin:50% 55%;animation:sway 3.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.bfly{animation:flutter 9s ease-in-out infinite}
+.bfly.b2{animation-duration:11s;animation-direction:reverse}
+@keyframes flutter{0%{transform:translate(0,0)}25%{transform:translate(40px,-26px)}50%{transform:translate(80px,4px)}75%{transform:translate(36px,18px)}100%{transform:translate(0,0)}}
+.wing{transform-box:fill-box;transform-origin:center;animation:wing .18s linear infinite alternate}
+@keyframes wing{to{transform:scaleX(.25)}}
+.car-a{animation:carA 14s linear infinite}
+@keyframes carA{from{transform:translateX(-280px)}to{transform:translateX(1300px)}}
+.bus-a{animation:busA 21s linear infinite;animation-delay:-9s}
+@keyframes busA{from{transform:translateX(1300px)}to{transform:translateX(-320px)}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:roll .6s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+.balloons .bal{transform-box:fill-box;animation:none}
+.balloons.go .bal{animation:rise 5s ease-in forwards}
+.balloons.go .bal:nth-child(2){animation-delay:.25s}.balloons.go .bal:nth-child(3){animation-delay:.5s}.balloons.go .bal:nth-child(4){animation-delay:.15s}.balloons.go .bal:nth-child(5){animation-delay:.4s}.balloons.go .bal:nth-child(6){animation-delay:.65s}
+@keyframes rise{0%{transform:translate(0,0)}50%{transform:translate(14px,-300px)}100%{transform:translate(-10px,-640px)}}
+.beacon{fill:#ef4b3f;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.led{fill:#3fe08f;animation:blink 1s steps(2) infinite}
+.led.l2{animation-duration:1.7s}
+/* equipment */
+.s-leg{stroke:#7f8c94;stroke-width:5;fill:none;stroke-linecap:round}
+.s-brace{stroke:#93a0a8;stroke-width:2.2;fill:none}
+.s-rail{stroke:#7f8c94;stroke-width:2.2;fill:none}
+.s-pipe{stroke:#8995a0;stroke-width:4;fill:none;stroke-linecap:round}
+.s-ladder{stroke:#a3aeb5;stroke-width:1.6;fill:none}
+.s-post{stroke:#7d8990;stroke-width:3;fill:none}
+.s-edge{stroke:#8d989f;stroke-width:1.5}
+.s-fin{stroke:#56636b;stroke-width:1.4;opacity:.55;fill:none}
+.s-jumper{stroke:var(--jumper);stroke-width:3.4;fill:none;stroke-linecap:round}
+.s-fiber-e{stroke:var(--fiber-edge);stroke-width:5.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.s-fiber{stroke:var(--fiber);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ghost{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 5;animation:ghost 1.2s ease-in-out infinite}
+@keyframes ghost{50%{opacity:.35}}
+.slot.droptarget .ghost{stroke:var(--brand);stroke-width:3.5;animation:ghost .6s ease-in-out infinite}
+.slot.dropover .ghost{stroke:#0c6852;stroke-width:5;stroke-dasharray:none;animation:none;fill:rgba(20,137,109,.28)}
+.slot.dropover path.ghost{fill:none;stroke-width:7}
+.ghost-drag.over{transform:translate(-50%,-50%) scale(1.35);filter:drop-shadow(0 0 10px rgba(20,137,109,.9))}
+.ghost-drag{transition:transform .12s}
+.piece.wiggle{animation:wig .5s}
+@keyframes wig{20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg)}}
+.slot .real{display:none} .slot.on .real{display:inline} .slot.on .ghost-g{display:none}
+.slot.pop .real{animation:pop .55s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.slot.cablepop .real path{stroke-dasharray:400;animation:draw .9s ease-out}
+@keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+.waves path{stroke:var(--brand);stroke-width:3;fill:none;stroke-linecap:round;opacity:0}
+.tower.live .waves path{animation:wave 1.6s ease-out infinite}
+.tower.live .waves path:nth-child(2){animation-delay:.3s}
+@keyframes wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.tower.target .hitbox{fill:rgba(20,137,109,.12);stroke:var(--brand);stroke-width:3;stroke-dasharray:10 8}
+.f-skin{fill:#f1c29a} .f-hair{fill:#5b3a26} .f-hair2{fill:#3d2619} .f-pants{fill:#355574} .f-shoe{fill:#2b2f33} .f-ink{fill:#23201d} .f-cheek{fill:#f39a8c;opacity:.6}
+.s-smile{stroke:#23201d;stroke-width:2.2;fill:none;stroke-linecap:round} .s-arm{stroke:#f1c29a;stroke-width:9;fill:none;stroke-linecap:round}
+.f-shadow{fill:rgba(30,60,50,.16)}
+.beam{fill:none;stroke:var(--brand);stroke-width:6;stroke-linecap:round}
+.beam.done{stroke-dasharray:4 14!important;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.pkt{fill:var(--gold);stroke:#fff;stroke-width:3}
+.firework circle{fill:none;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:burst 1.4s ease-out infinite}
+@keyframes burst{0%{transform:scale(.1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+
+/* tray */
+.tray{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1.5px solid var(--line);flex-wrap:wrap}
+.tray-title b{display:block;font-size:19px;line-height:1.1}
+.tray-title small{color:var(--ink-2);font-size:14px}
+.pieces{display:flex;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
+.piece{flex:1 1 90px;min-width:82px;max-width:150px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface-2);padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;cursor:grab;touch-action:none;position:relative;user-select:none;box-shadow:0 3px 0 var(--line);transition:transform .12s}
+.piece:hover{transform:translateY(-2px)}
+.piece svg{width:54px;height:54px;pointer-events:none}
+.piece span{font-size:14px;font-weight:600;pointer-events:none;text-align:center;line-height:1.2}
+.piece .cnt{position:absolute;top:6px;inset-inline-end:6px;font-size:12px;font-weight:800;background:var(--warn);color:#fff;border-radius:99px;padding:0 7px;line-height:20px}
+.piece.wait{border-style:dashed;background:var(--surface)}
+.piece.wait .cnt{background:var(--ink-2)}
+.piece.done{opacity:.45;cursor:default;box-shadow:none}
+.piece.done .cnt{background:var(--brand);color:var(--brand-ink)}
+.ring{width:66px;height:66px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums;direction:ltr}
+.ghost-drag{position:fixed;z-index:50;pointer-events:none;width:70px;height:70px;transform:translate(-50%,-50%) scale(1.15);filter:drop-shadow(0 8px 12px var(--shadow))}
+
+/* panel */
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:10px}
+.panel-head .mi{width:42px;height:42px;background:var(--brand);color:var(--brand-ink)}
+.panel-head h3{margin:0;font-size:23px;font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum{border:1.5px solid var(--line);border-radius:16px;padding:7px 10px;display:flex;gap:8px;align-items:center;min-width:0;background:var(--surface-2)}
+.sum svg{width:22px;height:22px;flex:none}
+.sum div{min-width:0}
+.sum b{display:block;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum small{display:block;color:var(--ink-2);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum.ok{border-color:var(--brand);background:var(--brand-soft)}
+.sum.warn{border-color:var(--warn);background:var(--warn-soft)}
+.sum.bad{border-color:var(--bad);background:var(--bad-soft)}
+.card{border:2px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface);transition:border-color .2s,background .2s}
+.card.ok{border-color:var(--brand)}
+.card.issue{border-color:var(--warn);background:var(--warn-tint)}
+.card.flash{animation:shake .5s,glow 1.4s 2}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(210,124,20,.35)}}
+.card-head{display:flex;align-items:center;gap:10px}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--surface-2);border:1.5px solid var(--line);flex:none}
+.num svg{width:20px;height:20px}
+.card.ok .num{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.card.issue .num{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.card-head h4{margin:0;font-size:20px;font-weight:800}
+.card-head small{display:block;color:var(--ink-2);font-size:13px;line-height:1.2;font-weight:500}
+.chip{margin-inline-start:auto;padding:2px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap;background:var(--surface-2)}
+.card.ok .chip{background:var(--brand-soft);color:var(--brand)}
+.card.issue .chip{background:var(--warn-soft);color:var(--warn)}
+.row{display:flex;gap:8px;align-items:stretch}
+.toggle{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;border:2px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:800;font-size:19px;flex:none}
+.toggle .sw{width:56px;height:32px;border-radius:99px;background:#c9d3d0;position:relative;transition:background .2s}
+.toggle .sw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s cubic-bezier(.3,1.5,.5,1)}
+.toggle.on{border-color:var(--brand);background:var(--brand-soft)}
+.toggle.on .sw{background:var(--brand)}
+.toggle.on .sw::after{inset-inline-start:28px}
+.viz{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:16px;padding:6px 10px;direction:ltr;overflow:hidden}
+.viz>svg.ic{width:22px;height:22px;flex:none;color:var(--ink-2)}
+.wavebox{flex:1;min-width:0;height:44px;overflow:hidden}
+.wavebox svg{width:200%;height:100%;display:block}
+.wavebox path{fill:none;stroke-width:3.5;stroke-linecap:round}
+.wave-on{stroke:var(--brand);animation:slide 1.2s linear infinite}
+.wave-off{stroke:#c3cecb;stroke-dasharray:6 7}
+@keyframes slide{to{transform:translateX(-25%)}}
+.cmp{display:flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:16px;padding:6px 8px;direction:ltr;flex-wrap:wrap}
+.cmp .side{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.cmp svg.ic{width:22px;height:22px;flex:none;color:var(--ink-2)}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:var(--brand-soft);color:var(--brand)}
+.eq.ne{background:var(--warn-soft);color:var(--warn)}
+.sh-c,.sh-d{display:inline-block;width:11px;height:11px;flex:none}
+.sh-c{border-radius:50%;background:#2e7fd0}
+.sh-d{background:#d98a1b;transform:rotate(45deg)}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:6px 8px;border-radius:16px;border:2px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:800;font-size:18px;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 3px 0 var(--brand)}
+.card.issue .opt.sel{border-color:var(--warn);background:var(--warn-soft);box-shadow:0 3px 0 var(--warn)}
+.opt small{font-size:13px;font-weight:600;color:var(--ink-2)}
+.opt .lanes-ic{display:flex;flex-direction:column;gap:2px}
+.opt .lanes-ic i{display:block;width:20px;height:4px;border-radius:2px;background:currentColor;opacity:.75}
+.note{font-size:14px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.note svg{width:16px;height:16px;flex:none;color:var(--warn)}
+.roadviz{display:flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:16px;padding:6px 10px;direction:ltr}
+.roadviz svg.ic{width:22px;height:22px;flex:none;color:var(--ink-2)}
+.lanes{flex:1;min-width:0;background:#4f5b63;border-radius:10px;padding:5px 0;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.lane{height:22px;position:relative;border-bottom:2px dashed rgba(255,255,255,.3)}
+.lane:last-child{border-bottom:0}
+.lane.off{opacity:.18}
+.lane .p{position:absolute;top:1px;left:-12%;width:30px;height:18px;border-radius:6px;background:#e9f7f1;color:#163b30;font-size:11px;font-weight:800;display:grid;place-items:center;animation:go 2.2s linear infinite}
+.lanes.jam .lane .p{animation-duration:6.5s;background:var(--warn-soft);color:var(--warn)}
+@keyframes go{to{left:104%}}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;z-index:40;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border-radius:28px;padding:24px;border:2px solid var(--line);animation:mIn .35s cubic-bezier(.3,1.4,.5,1);display:flex;flex-direction:column;gap:14px}
+@keyframes mIn{from{transform:scale(.85);opacity:0}}
+.modal h2{margin:0;font-size:28px;line-height:1.15;font-weight:800;text-wrap:balance}
+.modal p{margin:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.lvl-art{width:72px;height:72px;border-radius:22px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+.lvl-art svg{width:40px;height:40px}
+.goal{background:var(--surface-2);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+.goal svg{width:22px;height:22px;flex:none;color:var(--brand);margin-top:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--surface-2);font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:0 4px 0 var(--brand-deep)}
+.btn:active{transform:translateY(2px)}
+.stars{display:flex;gap:10px;justify-content:center}
+.stars svg{width:62px;height:62px;color:var(--line);transform:scale(.4);opacity:0;animation:starIn .5s cubic-bezier(.3,1.8,.5,1) forwards}
+.stars svg.got{color:var(--gold)}
+.stars svg:nth-child(2){animation-delay:.25s;margin-top:-14px} .stars svg:nth-child(3){animation-delay:.5s}
+@keyframes starIn{to{transform:scale(1);opacity:1}}
+.fact{border:2px dashed var(--brand);border-radius:18px;padding:12px 14px;background:var(--brand-soft)}
+.fact b{display:block;color:var(--brand);margin-bottom:2px}
+.badge-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--warn-soft)}
+.medal{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.medal svg{width:26px;height:26px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.lvl{border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--surface-2);cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 var(--line)}
+.lvl b{font-size:17px;line-height:1.15}
+.lvl small{color:var(--ink-2)}
+.lvl .ms{display:flex;gap:2px}
+.lvl .ms svg{width:18px;height:18px;color:var(--line)}
+.lvl .ms svg.got{color:var(--gold)}
+.lvl.cur{border-color:var(--brand)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+.lvl.free{background:var(--brand-soft)}
+.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;background:var(--surface-2);border-radius:18px;padding:12px 8px}
+.chain .node{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:14px;border:2px solid var(--line);background:var(--surface);min-width:70px}
+.chain .node svg{width:40px;height:40px}
+.chain .node b{font-size:13px}
+.chain .node.y{border-color:var(--brand)} .chain .node.n{border-color:var(--warn);border-style:dashed}
+.chain .link{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;color:var(--ink-2);gap:2px}
+.chain .link i{display:block;width:44px;height:6px;border-radius:3px}
+.chain .link.j i{background:var(--jumper)} .chain .link.f i{background:var(--fiber);box-shadow:inset 0 0 0 1px var(--fiber-edge)}
+.chain .link.n i{opacity:.25}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gl{display:flex;gap:8px;align-items:center;background:var(--surface-2);border-radius:14px;padding:8px}
+.gl svg{width:40px;height:40px;flex:none}
+.gl b{display:block;font-size:15px}
+.gl small{color:var(--ink-2);font-size:13px;line-height:1.3;display:block}
+.parts{display:flex;flex-direction:column;gap:8px}
+.part{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--surface-2)}
+.part svg.pi{width:42px;height:42px;flex:none}
+.part .st{margin-inline-start:auto;font-weight:700;font-size:14px;padding:1px 10px;border-radius:99px;white-space:nowrap}
+.part .st.y{background:var(--brand-soft);color:var(--brand)} .part .st.n{background:var(--warn-soft);color:var(--warn)}
+.cert{border:4px double var(--brand);border-radius:22px;padding:22px;text-align:center;background:var(--surface-2);display:flex;flex-direction:column;gap:8px;align-items:center}
+.cert .who{font-size:34px;font-weight:800;color:var(--brand);line-height:1.1;word-break:break-word}
+.inp{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);padding:0 14px;font:inherit;font-size:18px;color:var(--ink)}
+/* rounds tracker */
+.rounds{display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:10px 14px;overflow-x:auto;scrollbar-width:thin}
+.rounds .rt{flex:none;display:flex;flex-direction:column;gap:0;padding-inline-end:6px}
+.rounds .rt b{font-size:16px;line-height:1.1;white-space:nowrap}
+.rounds .rt small{color:var(--ink-2);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:70px;border:0;background:none;cursor:pointer;padding:2px;color:var(--ink)}
+.rd .c{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--surface-2);border:2px solid var(--line);transition:transform .2s}
+.rd .c svg{width:20px;height:20px}
+.rd:hover:not(:disabled) .c{transform:scale(1.08)}
+.rd.done .c{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.rd.cur .c{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);color:var(--brand);background:var(--surface)}
+.rd.cert .c{border-style:dashed;color:var(--ink-2)}
+.rd.cert.got .c{background:var(--gold);border:2px solid var(--gold);color:#3a2a00}
+.rd:disabled{cursor:default;opacity:.55}
+.rd small{font-size:12px;color:var(--ink-2);white-space:nowrap;max-width:88px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rd .ms{display:flex;height:11px}
+.rd .ms svg{width:11px;height:11px;color:var(--line)}
+.rd .ms svg.got{color:var(--gold)}
+.rline{flex:1 0 12px;min-width:12px;height:3px;border-radius:2px;background:var(--line);margin-bottom:26px}
+.rline.done{background:var(--brand)}
+/* project certificate */
+.modal.wide{max-width:720px}
+.pcert{position:relative;border:3px solid var(--brand);outline:6px solid var(--brand-soft);outline-offset:-12px;border-radius:24px;padding:30px 26px 22px;background:linear-gradient(180deg,#fffdf6,#ffffff);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;overflow:hidden}
+.pcert::before,.pcert::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:var(--brand-soft);opacity:.6;z-index:0}
+.pcert::before{top:-90px;inset-inline-start:-80px}.pcert::after{bottom:-100px;inset-inline-end:-80px}
+.pcert>*{position:relative;z-index:1}
+.pcert .proj{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+.pcert h2{font-size:34px;color:var(--ink)}
+.pcert .who{font-size:40px;font-weight:800;color:var(--brand);line-height:1.1;word-break:break-word;border-bottom:2px dashed var(--line);padding:0 18px 6px}
+.pcert .body{max-width:52ch;color:var(--ink)}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-top:4px}
+.cg{background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.cg small{font-size:11px;color:var(--ink-2);font-weight:700}
+.cg b{font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cg .ms{display:flex}.cg .ms svg{width:13px;height:13px;color:var(--line)}.cg .ms svg.got{color:var(--gold)}
+.cfoot{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;width:100%;margin-top:8px}
+.cfoot .k{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink-2)}
+.cfoot .k b{color:var(--ink);font-size:16px}
+.cfoot .sig{font-size:22px;font-weight:700;color:var(--brand-deep);transform:rotate(-4deg);border-bottom:1.5px solid var(--ink-2);padding:0 6px;white-space:nowrap;direction:ltr}
+.seal{width:96px;height:96px}
+.grade{display:inline-flex;align-items:center;gap:8px;background:var(--warn-soft);border-radius:99px;padding:3px 14px;font-weight:800}
+.grade svg{width:18px;height:18px;color:var(--gold)}
+@media (max-width:560px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cfoot{grid-template-columns:1fr 1fr}.cfoot .seal-box{grid-column:1/-1;justify-self:center;order:-1}.pcert{padding:24px 14px 18px}.pcert h2{font-size:27px}.pcert .who{font-size:32px}.rd{min-width:58px}.rounds .rt{display:none}}
+/* journey screen */
+.jhead{display:flex;align-items:center;gap:14px}
+.jhead .lvl-art{flex:none}
+.jhead p{color:var(--ink-2)}
+.jprog{height:12px;border-radius:99px;background:var(--surface-2);border:1.5px solid var(--line);overflow:hidden}
+.jprog i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#38c49c);border-radius:99px}
+.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.jc{position:relative;text-align:start;border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:0 3px 0 var(--line);min-width:0;transition:transform .12s}
+.jc:hover:not(:disabled){transform:translateY(-2px)}
+.jc .jt{display:flex;align-items:center;gap:8px}
+.jc .n{width:36px;height:36px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.jc .n svg{width:18px;height:18px}
+.jc .ji{width:28px;height:28px;color:var(--brand);margin-inline-start:auto;flex:none}
+.jc .ji svg{width:100%;height:100%}
+.jc .rl{font-size:12px;font-weight:700;color:var(--ink-2)}
+.jc b{font-size:16px;line-height:1.2}
+.jc p{font-size:13px;color:var(--ink-2);line-height:1.35;margin:0}
+.jc .ms{display:flex;gap:1px}.jc .ms svg{width:15px;height:15px;color:var(--line)}.jc .ms svg.got{color:var(--gold)}
+.jc .tag2{align-self:flex-start;white-space:nowrap;font-size:12px;font-weight:800;border-radius:99px;padding:1px 10px;background:var(--surface);border:1.5px solid var(--line)}
+.jc.done{border-color:var(--brand);background:var(--brand-soft)}
+.jc.done .n{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.jc.cur{border-color:var(--warn);background:var(--warn-tint);box-shadow:0 3px 0 var(--warn)}
+.jc.cur .n{border-color:var(--warn);color:var(--warn)}
+.jc.cur .tag2{background:var(--warn);color:#fff;border-color:var(--warn)}
+.jc:disabled{opacity:.6;cursor:not-allowed}
+.jc.certc{background:linear-gradient(135deg,#fff3c9,#fffdf4);border-color:var(--gold);box-shadow:0 3px 0 var(--gold)}
+.jc.certc .n{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.jc.freec{background:var(--surface)}
+@media (max-width:640px){.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.jc p{display:none}}
+/* round hero in intro */
+.rhero{display:flex;align-items:center;gap:14px}
+.rhero .big{width:88px;height:88px;border-radius:26px;background:var(--brand);color:var(--brand-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 5px 0 var(--brand-deep);flex:none}
+.rhero .big small{font-size:14px;font-weight:700;opacity:.9}
+.rhero .big b{font-size:44px;font-weight:800}
+.rhero .big.free{background:var(--warn);box-shadow:0 5px 0 #a35f0c}
+.rhero .meta{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rdots{display:flex;gap:5px;flex-wrap:wrap}
+.rdots i{width:24px;height:7px;border-radius:4px;background:var(--line)}
+.rdots i.d{background:var(--brand)} .rdots i.c{background:var(--warn)}
+.rd .c{width:42px;height:42px;font-size:18px}
+/* 3D tower viewer */
+.modal.zoomm{max-width:1000px}
+.zhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.zstat{margin-inline-start:auto;border-radius:99px;padding:3px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+.zstat.y{background:var(--brand-soft);color:var(--brand)} .zstat.n{background:var(--warn-soft);color:var(--warn)}
+.tv{position:relative;width:100%;max-width:100%;aspect-ratio:16/10;border-radius:22px;overflow:hidden;border:1.5px solid var(--line);background:#9fd8f0;direction:ltr}
+.tv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.tv canvas:active{cursor:grabbing}
+.tvtabs{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
+.tvtabs button{min-height:38px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.88);font-weight:800;cursor:pointer;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.tvtabs button.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.tvctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.tvctl button{width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.88);display:grid;place-items:center;cursor:pointer;color:var(--ink);font-weight:800;font-size:22px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:0}
+.tvctl button svg{width:22px;height:22px}
+.tvctl button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tvhint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(21,50,42,.78);color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:99px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+.tvcap{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--surface-2);min-height:64px}
+.tvcap>svg{width:46px;height:46px;flex:none}
+.tvcap b{display:block;font-size:17px;line-height:1.2}
+.tvcap p{margin:0;font-size:15px;color:var(--ink-2)}
+.tvcap.miss{border-color:var(--warn);background:var(--warn-tint)} .tvcap.ok{border-color:var(--brand)}
+@media (max-width:640px){.tv{aspect-ratio:4/5}.tvhint{font-size:11px;bottom:6px}.tvtabs{top:auto;bottom:34px;flex-wrap:nowrap}.tvtabs button{min-height:34px;padding:0 9px;font-size:13px;white-space:nowrap}.tvctl button{width:38px;height:38px}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+@media (max-width:560px){
+  .brand h1{font-size:24px}
+  .mission h2{font-size:19px}
+  .hint-btn span{display:none}
+  .tray{gap:10px}
+  .tray-title{flex-basis:100%}
+  .pieces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .piece{min-width:0;max-width:none;padding:6px 2px 4px;border-radius:14px}
+  .piece svg{width:38px;height:38px}
+  .piece span{font-size:11px}
+  .piece .cnt{top:3px;font-size:10px;line-height:16px;padding:0 5px}
+  .ring{display:none}
+  .zoom span{display:none}
+  .zoom{padding:0;width:clamp(30px,8vw,40px);justify-content:center}
+  .opt{font-size:16px}
+  .toggle{font-size:16px;padding:8px 10px}
+  .glossary{grid-template-columns:1fr}
+  .summary .sum{padding:6px 8px;gap:6px}
+  .sum svg{display:none}
+  .chain .node{min-width:56px}
+  .chain .link i{width:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="logo" id="logoIc"></div>
+    <div class="brand"><h1 dir="ltr">Little Signal<span>.</span></h1><p data-t="subtitle"></p></div>
+    <div class="hud">
+      <div class="pill" id="lvlPill"></div>
+      <div class="pill" id="starPill"></div>
+      <button class="icon-btn" id="btnMap"></button>
+      <button class="icon-btn" id="btnSound"></button>
+      <button class="icon-btn" id="btnLang"></button>
+      <button class="icon-btn" id="btnHelp"></button>
+      <button class="icon-btn" id="btnRestart"></button>
+    </div>
+  </header>
+  <nav class="rounds" id="rounds" aria-label="rounds"></nav>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="mission" id="mission">
+        <div class="mi" id="missionIc"></div>
+        <div class="txt"><h2 id="missionT"></h2><p id="missionS"></p></div>
+        <button class="hint-btn" id="btnHint"><span data-t="hint"></span></button>
+      </div>
+      <div class="scene-wrap" id="sceneWrap">
+        <svg id="scene" viewBox="0 0 1000 560" aria-hidden="true"></svg>
+        <div class="ov dist hide" id="distTag" style="left:46%;top:21%"></div>
+        <button class="ov zoom" id="zoomA" style="left:12%;top:47%"></button>
+        <button class="ov zoom" id="zoomB" style="left:57%;top:47%"></button>
+        <div class="ov tag" id="tagA" style="left:25%;top:82.5%"></div>
+        <div class="ov tag" id="tagB" style="left:70%;top:82.5%"></div>
+        <div class="ov okdot off" id="okA" style="left:16%;top:82.5%"></div>
+        <div class="ov okdot off" id="okB" style="left:61%;top:82.5%"></div>
+        <div class="ov tag" id="nameA" style="left:38.5%;top:94%"></div>
+        <div class="ov tag" id="nameB" style="left:80.5%;top:94%"></div>
+        <div class="bubble" id="bubA" style="left:46%;top:73%"></div>
+        <div class="bubble right" id="bubB" style="left:89%;top:73%"></div>
+        <button class="ov call-btn" id="btnCall" style="left:57%;top:87%"></button>
+        <div class="toast" id="toast"></div>
+        <div class="callcard hide" id="callCard" aria-live="polite"><div class="cav" id="ccAv"></div><div class="cci"><b id="ccName"></b><small id="ccStat"></small></div><span class="eqz" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cct" id="ccTime"></span></div>
+      </div>
+      <div class="tray">
+        <div class="tray-title"><b data-t="pieces"></b><small data-t="tapDrag"></small></div>
+        <div class="pieces" id="pieces"></div>
+        <div class="ring"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="27" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="ringArc" cx="33" cy="33" r="27" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6" style="transition:stroke-dashoffset .4s"/></svg><b id="ringTxt">0/10</b></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head"><div class="mi" id="panelIc"></div><h3 data-t="settings"></h3></div>
+      <div class="summary">
+        <div class="sum" id="sumT"></div>
+        <div class="sum" id="sumS"></div>
+        <div class="sum" id="sumC"></div>
+      </div>
+
+      <div class="card" id="cardCarrier">
+        <div class="card-head"><div class="num">1</div><h4 data-t="carrier"></h4><span class="chip" id="chipCarrier"></span></div>
+        <div class="row">
+          <button class="toggle" id="togCarrier"><span class="sw"></span><span id="togTxt"></span></button>
+          <div class="viz"><svg class="ic" data-ic="towerSm"></svg><div class="wavebox"><svg viewBox="0 0 400 44" preserveAspectRatio="none"><path id="wavePath"/></svg></div><svg class="ic" data-ic="mobile"></svg></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardBand">
+        <div class="card-head"><div class="num">2</div><div><h4 data-t="band"></h4></div><span class="chip" id="chipBand"></span></div>
+        <div class="cmp" id="bandCmp"></div>
+        <div class="opts two">
+          <button class="opt" id="b900"><i class="sh-c"></i>900 <small data-t="mhz"></small></button>
+          <button class="opt" id="b1800"><i class="sh-d"></i>1800 <small data-t="mhz"></small></button>
+        </div>
+        <div class="note hide" id="farNote"></div>
+      </div>
+
+      <div class="card" id="cardBw">
+        <div class="card-head"><div class="num">3</div><div><h4 data-t="bandwidth"></h4><small id="bwNeed"></small></div><span class="chip" id="chipBw"></span></div>
+        <div class="roadviz"><svg class="ic" data-ic="towerSm"></svg><div class="lanes" id="lanes"></div><svg class="ic" data-ic="mobile"></svg></div>
+        <div class="opts three">
+          <button class="opt" id="w1"><span class="lanes-ic"><i></i></span><span data-t="narrow"></span></button>
+          <button class="opt" id="w2"><span class="lanes-ic"><i></i><i></i></span><span data-t="medium"></span></button>
+          <button class="opt" id="w3"><span class="lanes-ic"><i></i><i></i><i></i></span><span data-t="wide"></span></button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const PARTS=['antenna','rru','jumper','fiber','bbu'];
+const DEPS={jumper:['antenna','rru'],fiber:['rru','bbu']};
+const TOTAL=10;
+const TW=['a','b'];
+const KEY='little-signal-v3';
+
+/* ---------- icons ---------- */
+const sv=(d,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const STARP='<path d="M12 2.2l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17l-5.9 3.1 1.3-6.5L2.5 9l6.6-.8z"/>';
+const IC={
+  tower:sv('<path d="M12 10 7.5 22M12 10l4.5 12M8.7 18.5h6.6M9.8 15.5h4.4"/><circle cx="12" cy="8" r="1.6"/><path d="M8.4 4.6a5 5 0 0 0 0 6.8M15.6 4.6a5 5 0 0 1 0 6.8"/>'),
+  towerSm:'<path d="M12 9 7.5 22M12 9l4.5 13M8.7 18.5h6.6M9.8 15h4.4"/><circle cx="12" cy="7" r="1.5"/><path d="M8.8 3.8a4.5 4.5 0 0 0 0 6.4M15.2 3.8a4.5 4.5 0 0 1 0 6.4"/>',
+  mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  sound:sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  mute:sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+  help:sv('<path d="M9.3 9a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.5"/><circle cx="12" cy="18" r=".6" fill="currentColor"/>'),
+  restart:sv('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4v4.5H9"/>'),
+  map:sv('<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>'),
+  phone:sv('<path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.7 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7 9.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z" transform="translate(1 1)"/>','stroke-width="2.4"'),
+  check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>','stroke-width="3"'),
+  star:`<svg viewBox="0 0 24 24" fill="currentColor">${STARP}</svg>`,
+  zoom:sv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/>'),
+  bulb:sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+  sparkle:sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
+  drop:sv('<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="2.5"/>'),
+  bars:n=>`<svg viewBox="0 0 24 24" fill="currentColor">${[0,1,2].map(i=>`<rect x="${4+i*6}" y="${16-i*5}" width="4" height="${5+i*5}" rx="1" opacity="${i<n?1:.2}"/>`).join('')}</svg>`,
+  pin:sv('<path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  medal:sv('<circle cx="12" cy="14" r="6"/><path d="M8.5 3.5 10.5 8.5M15.5 3.5 13.5 8.5M12 11.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>'),
+  flag:sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  video:sv('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>'),
+  people:sv('<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M13.5 19c.2-2.4 1.5-4 3.2-4 2 0 3.3 1.8 3.3 4"/>'),
+  wave:sv('<path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/>'),
+};
+/* tray / glossary icons — drawn like the real equipment */
+const PIECE_SVG={
+  antenna:`<svg viewBox="0 0 64 64"><path d="M46 4v56" stroke="#8995a0" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="4" width="20" height="50" rx="7" fill="url(#pgAnt)" stroke="#8d989f" stroke-width="1.6"/><path d="M25 10v38" stroke="#dfe5e8" stroke-width="2"/><path d="M40 12h6M40 46h6" stroke="#6d7880" stroke-width="2.5"/><rect x="24" y="54" width="4" height="6" rx="1" fill="#b9a46a"/><rect x="32" y="54" width="4" height="6" rx="1" fill="#b9a46a"/></svg>`,
+  rru:`<svg viewBox="0 0 64 64"><rect x="14" y="10" width="36" height="46" rx="4" fill="url(#pgRru)" stroke="#56636b" stroke-width="1.6"/><path d="M19 15v36M24 15v36M29 15v36M34 15v36M39 15v36M44 15v36" stroke="#56636b" stroke-width="1.4" opacity=".55"/><path d="M24 7h16" stroke="#56636b" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="58" r="2.5" fill="#b9a46a"/><circle cx="32" cy="58" r="2.5" fill="#b9a46a"/><circle cx="40" cy="58" r="2.5" fill="#f5c32c"/></svg>`,
+  jumper:`<svg viewBox="0 0 64 64"><path d="M12 54C4 30 26 10 32 28S58 40 52 12" stroke="#1c2227" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="7" y="52" width="10" height="9" rx="2" fill="#c3ad6e"/><rect x="47" y="4" width="10" height="9" rx="2" fill="#c3ad6e"/></svg>`,
+  fiber:`<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" stroke="#a77c0e" stroke-width="6" fill="none"/><circle cx="32" cy="36" r="18" stroke="#f5c32c" stroke-width="3.5" fill="none"/><circle cx="32" cy="36" r="11" stroke="#a77c0e" stroke-width="6" fill="none"/><circle cx="32" cy="36" r="11" stroke="#f5c32c" stroke-width="3.5" fill="none"/><path d="M32 18V8" stroke="#f5c32c" stroke-width="3.5"/><rect x="27" y="2" width="10" height="8" rx="1.5" fill="#2e7fd0"/></svg>`,
+  bbu:`<svg viewBox="0 0 64 64"><rect x="3" y="20" width="58" height="26" rx="2.5" fill="#5f6c75" stroke="#2a3238" stroke-width="1.6"/><path d="M19 23v20M33 23v20M47 23v20" stroke="#2a3238" stroke-width="1.6"/><circle cx="8" cy="27" r="2" fill="#3fe08f"/><circle cx="13" cy="27" r="2" fill="#3fe08f"/><circle cx="8" cy="33" r="2" fill="#f2b51f"/><rect x="22" y="36" width="8" height="4" rx="1" fill="#f5c32c"/><rect x="36" y="36" width="8" height="4" rx="1" fill="#f5c32c"/><rect x="50" y="36" width="8" height="4" rx="1" fill="#2e7fd0"/></svg>`
+};
+
+/* ---------- text ---------- */
+const T={
+ar:{subtitle:'ملعب الاتصالات · أعمار 8-12',levelOf:'الجولة {n} من {m}',freePlay:'اللعب الحر',settings:'إعدادات الإشارة',
+towers:'الأبراج',signal:'الإشارة',call:'المكالمة',nOf:'{n} من {m}',st_idle:'بانتظارك',st_calling:'جارٍ الاتصال…',st_connected:'متصلة!',st_dropped:'انقطعت',
+barsOf:'{n} من 3',carrier:'الموجة الحاملة',on:'تشغيل',off:'إيقاف',chipOn:'تعمل',chipOff:'متوقفة',band:'التردد',mhz:'ميغاهرتز',chipMatch:'متطابق',chipNoMatch:'غير متطابق',chipFar:'لا يصل',
+farNote:'سلمى في قرية بعيدة جدًا عن البرج',bandwidth:'عرض النطاق',chipClear:'سالك',chipJam:'زحمة!',narrow:'ضيّق',medium:'متوسط',wide:'عريض',
+needVoice:'مكالمة صوتية',needVideo:'مكالمة فيديو',needs:'تحتاج',crowd:'زحام المهرجان',pieces:'قطعك',tapDrag:'اسحب كل قطعة إلى مكانها على البرج',dragTo:'اسحب «{p}» {w}.',wrongPlace:'ليس هنا! اسحب «{p}» {w}.',where_antenna:'إلى أعلى البرج',where_rru:'إلى أسفل المنصة بجانب الهوائي',where_jumper:'إلى المسافة بين الهوائي و RRU',where_fiber:'إلى السلّم بين RRU والخزانة',where_bbu:'إلى داخل الخزانة',
+antenna:'هوائي',rru:'وحدة RRU',jumper:'كابل جمبر',fiber:'كابل فايبر',bbu:'وحدة BBU',
+towerA:'برج أحمد',towerB:'برج سلمى',ahmed:'أحمد',salma:'سلمى',
+fix:'أصلح الإعدادات ثم اضغط زر الاتصال.',ready:'كل شيء يبدو جاهزًا! اضغط زر الاتصال.',oops:'أوه! انقطعت المكالمة.',yay:'المكالمة نجحت!',yaySub:'أحمد وسلمى يتحدثان الآن.',callingT:'جارٍ الاتصال بسلمى…',callingS:'انتظر قليلًا…',tryAgain:'أصلحت شيئًا؟ جرّب الاتصال مرة أخرى!',
+iss_towers:'بعض الأبراج تنقصها معدات أو كابلات.',iss_carrier:'الموجة الحاملة متوقفة، فلا توجد إشارة.',iss_band:'البرج والهاتف لا يستخدمان نفس التردد.',iss_bandFar:'الإشارة لا تصل إلى القرية البعيدة بهذا التردد.',iss_bw:'الطريق ضيق على هذه البيانات.',
+hint:'تلميح',hint_towers:'اسحب الهوائي و RRU إلى أعلى البرج، ثم الجمبر بينهما. بعدها اسحب BBU إلى داخل الخزانة، والفايبر على السلّم.',hint_carrier:'شغّل مفتاح الموجة الحاملة.',hint_band:'اختر للبرج نفس التردد الذي يعمل عليه هاتف سلمى.',hint_bandFar:'الترددات المنخفضة تسافر أبعد. أي الرقمين أصغر؟',hint_bw:'الفيديو والزحام يحتاجان مسارات أكثر. جرّب الطريق الأعرض.',hint_none:'لا أرى أعطالًا. جرّب الاتصال!',
+sayA:'ألو سلمى؟ تسمعينني؟',sayFail:'ألو؟ ألو؟ لا أحد يرد!',sayB:'أهلًا أحمد! أسمعك بوضوح!',sayBv:'أهلًا أحمد! أراك وأسمعك!',
+info_antenna:'الهوائي يرسل موجات الراديو ويستقبلها. يُركّب في أعلى البرج.',info_rru:'وحدة RRU تُركّب قرب الهوائي، وتحوّل البيانات إلى موجات راديو.',info_jumper:'كابل الجمبر قصير ويوصل RRU بالهوائي، حتى لا تضعف الإشارة.',info_fiber:'كابل الفايبر ينقل البيانات بالضوء من RRU في الأعلى إلى BBU في الأسفل.',info_bbu:'وحدة BBU داخل الخزانة هي عقل البرج، تعالج المكالمات.',
+need_jumper:'كابل الجمبر يوصل الهوائي بـ RRU. ركّبهما أولًا!',need_fiber:'كابل الفايبر يوصل RRU بـ BBU. ركّبهما أولًا!',
+installed:'مركّبة',missing:'ناقصة',start:'هيا نبدأ!',next:'الجولة التالية',replay:'العب مجددًا',levels:'جولات المشروع',close:'إغلاق',didYouKnow:'هل تعلم؟',newBadge:'شارة جديدة',goal:'المهمة',
+lockedL:'مقفلة',freeDesc:'أعطال عشوائية في كل مرة',freeLocked:'يُفتح بعد إتمام المشروع',starsTip:'تحصل على 3 نجوم عندما تنجح المكالمة من أول محاولة.',
+howTitle:'كيف تلعب؟',how1:'اقرأ المهمة في الأعلى لتعرف ما المشكلة.',how2:'ركّب المعدات بالترتيب الصحيح، شغّل الموجة، طابق التردد، ووسّع الطريق.',how3:'اضغط زر الاتصال الأخضر. من أول محاولة = 3 نجوم!',chainTitle:'كيف تتصل معدات البرج؟',partsTitle:'معدات البرج',
+cert:'شهادة إتمام المشروع',certSub:'أنهيت جميع جولات المشروع وأعدت الاتصال للمدينة! اكتب اسمك لتُطبع على الشهادة.',roundsTitle:'جولات المشروع',jTitle:'رحلة المشروع: 8 جولات',jSub:'كل جولة مرحلة من بناء شبكة المدينة. أنهِ الجولة لتفتح التي بعدها، وفي النهاية تحصل على شهادة إتمام المشروع.',startRound:'ابدأ الجولة {n}',replayRound:'العب الجولة {n}',nowTag:'الجولة الحالية',doneTag:'مكتملة',lockTag:'مقفلة',certCardSub:'تُمنح بعد إنهاء الجولات الثماني',certReady:'جاهزة! افتحها',allRounds:'كل الجولات',roundsDone:'{n} من {m} مكتملة',certNode:'الشهادة',certLocked:'أنهِ الجولات الثماني لتحصل على شهادة إتمام المشروع.',getCert:'استلم شهادة المشروع',project:'مشروع شبكة اتصالات المدينة',certDone:'أتمّ بنجاح جميع جولات مشروع بناء وتشغيل شبكة الاتصالات: تركيب المعدات، توصيل كابلات الجمبر والفايبر، تشغيل الموقع، ضبط التردد وعرض النطاق، واجتياز اختبار التسليم النهائي.',grade:'التقدير',g3:'ممتاز',g2:'جيد جدًا',g1:'جيد',totalStars:'مجموع النجوم',issued:'تاريخ الإصدار',signer:'مدير المشروع',round:'الجولة',yourName:'اكتب اسمك هنا',showCert:'اعرض شهادتي',awarded:'تُمنح هذه الشهادة إلى',playFree:'العب الحر',
+dropHere:'أفلت القطعة فوق أحد البرجين',already:'كلا البرجين فيهما {p} بالفعل',noPiece:'هذا البرج فيه {p} بالفعل',freeStory:'أعطال عشوائية في الشبكة! افحص كل بطاقة وأصلح ما تراه.',freeGoal:'أصلح كل الأعطال واتصل.',
+aMap:'جولات المشروع',aSound:'الصوت',aLang:'English',aHelp:'كيف تلعب',aRestart:'أعد المرحلة',aCall:'اتصل',aZoomA:'افحص برج أحمد',aZoomB:'افحص برج سلمى',zoomBtn:'تكبير',zTitle:'البرج ثلاثي الأبعاد',dragHint:'اسحب لتدوير البرج · كبّر بالعجلة أو بإصبعين',rotL:'تدوير لليسار',rotR:'تدوير لليمين',zin:'تكبير',zout:'تصغير',autoRot:'تدوير تلقائي',namesT:'إظهار الأسماء',capHint:'اضغط على اسم أي قطعة على البرج لتعرف وظيفتها. القطع البرتقالية المتقطعة ناقصة، اسحبها من صندوق القطع إلى مكانها على البرج.',v_full:'البرج كامل',v_top:'أعلى البرج',v_cab:'الخزانة',fixedTag:'جزء ثابت',installNow:'ركّب الآن',tapPin:'اضغط على أي رقم في الصورة لتعرف اسم الجزء ووظيفته.',towerReady:'البرج جاهز ويبث الإشارة',towerOff:'البرج مكتمل لكن الموجة متوقفة',towerMissing:'ينقصه {n} من القطع',
+n_rod:'مانعة الصواعق والضوء',n_ladder:'سلّم الكابلات',n_cabinet:'الخزانة الخارجية',n_power:'الطاقة والبطاريات',n_fence:'السياج',
+i_rod:'العمود في القمة يحمي البرج من البرق، والضوء الأحمر الوامض ينبّه الطائرات إلى وجود البرج.',i_ladder:'يصعد عليه الفنيون بحبال الأمان، وتُثبّت عليه الكابلات النازلة من أعلى البرج.',i_cabinet:'تحمي الأجهزة من الشمس والمطر والغبار، وفيها مراوح تبريد. وحدة BBU تُركّب في داخلها.',i_power:'تحوّل الكهرباء لتناسب الأجهزة، والبطاريات تُبقي البرج يعمل إذا انقطعت الكهرباء.',i_fence:'يحمي موقع البرج، ولا يدخله إلا الفنيون المصرّح لهم.',
+ccDial:'جارٍ الطلب…',ccRing:'يرن…',ccConn:'متصل',ccFail:'تعذّر الوصول إلى الشبكة',ccEnd:'انتهت المكالمة',replyA:'رائع! صوتك واضح جدًا!',replyAv:'وأنا أراكِ أيضًا! الصورة رائعة!',distKm:'المسافة: 18 كم',
+lanes1:'مسار واحد',lanes2:'مساران',lanes3:'3 مسارات'},
+en:{subtitle:'Telecom playground · Ages 8-12',levelOf:'Round {n} of {m}',freePlay:'Free play',settings:'Signal settings',
+towers:'Towers',signal:'Signal',call:'Call',nOf:'{n} of {m}',st_idle:'Waiting',st_calling:'Calling…',st_connected:'Connected!',st_dropped:'Dropped',
+barsOf:'{n} of 3',carrier:'Carrier',on:'ON',off:'OFF',chipOn:'On',chipOff:'Off',band:'Band',mhz:'MHz',chipMatch:'Match',chipNoMatch:'No match',chipFar:'Too far',
+farNote:'Salma is in a village far from the tower',bandwidth:'Bandwidth',chipClear:'Clear',chipJam:'Traffic jam!',narrow:'Narrow',medium:'Medium',wide:'Wide',
+needVoice:'Voice call',needVideo:'Video call',needs:'needs',crowd:'festival crowd',pieces:'Your pieces',tapDrag:'Drag each piece to its place on the tower',dragTo:'Drag the {p} {w}.',wrongPlace:'Not there! Drag the {p} {w}.',where_antenna:'to the top of the tower',where_rru:'to just under the platform, next to the antenna',where_jumper:'between the antenna and the RRU',where_fiber:'down the ladder from the RRU to the cabinet',where_bbu:'into the cabinet',
+antenna:'Antenna',rru:'RRU',jumper:'Jumper cable',fiber:'Fiber cable',bbu:'BBU',
+towerA:'Ahmed’s tower',towerB:'Salma’s tower',ahmed:'Ahmed',salma:'Salma',
+fix:'Fix the signal settings, then press call.',ready:'Everything looks ready! Press the call button.',oops:'Oops! The call dropped.',yay:'The call worked!',yaySub:'Ahmed and Salma are talking now.',callingT:'Calling Salma…',callingS:'Hold on…',tryAgain:'Fixed something? Try calling again!',
+iss_towers:'Some towers are missing equipment or cables.',iss_carrier:'The carrier is off, so there is no signal.',iss_band:'The tower and phone are not on the same band.',iss_bandFar:'This band can’t reach the faraway village.',iss_bw:'The road is too narrow for this much data.',
+hint:'Hint',hint_towers:'Drag the antenna and RRU to the top of the tower, then the jumper between them. Then drag the BBU into the cabinet and the fiber down the ladder.',hint_carrier:'Switch the carrier on.',hint_band:'Pick the same band that Salma’s phone uses.',hint_bandFar:'Low frequencies travel farther. Which number is smaller?',hint_bw:'Video and crowds need more lanes. Try a wider road.',hint_none:'I can’t see any problems. Try calling!',
+sayA:'Hello Salma? Can you hear me?',sayFail:'Hello? Hello? Nobody answers!',sayB:'Hi Ahmed! I hear you clearly!',sayBv:'Hi Ahmed! I can see you!',
+info_antenna:'The antenna sends and receives radio waves from the top of the tower.',info_rru:'The RRU sits next to the antenna and turns data into radio waves.',info_jumper:'The short jumper cable links the RRU to the antenna so the signal stays strong.',info_fiber:'The fiber cable carries data as light from the RRU up top down to the BBU.',info_bbu:'The BBU inside the cabinet is the tower’s brain. It processes the calls.',
+need_jumper:'The jumper links the antenna and the RRU. Install both first!',need_fiber:'The fiber links the RRU and the BBU. Install both first!',
+installed:'Installed',missing:'Missing',start:'Let’s go!',next:'Next round',replay:'Play again',levels:'Project rounds',close:'Close',didYouKnow:'Did you know?',newBadge:'New badge',goal:'Mission',
+lockedL:'Locked',freeDesc:'Random faults every time',freeLocked:'Unlocks when the project is complete',starsTip:'Get 3 stars when the call works on the first try.',
+howTitle:'How to play',how1:'Read the mission at the top to find out what’s wrong.',how2:'Install the equipment in the right order, switch on the carrier, match the band, widen the road.',how3:'Press the green call button. First try = 3 stars!',chainTitle:'How the tower equipment connects',partsTitle:'Tower equipment',
+cert:'Project Completion Certificate',certSub:'You finished every round of the project and reconnected the town! Type your name for the certificate.',roundsTitle:'Project rounds',jTitle:'Project journey: 8 rounds',jSub:'Each round is one stage of building the town network. Finish a round to unlock the next one, and at the end you get the project completion certificate.',startRound:'Start round {n}',replayRound:'Play round {n}',nowTag:'Current round',doneTag:'Complete',lockTag:'Locked',certCardSub:'Awarded after all eight rounds',certReady:'Ready! Open it',allRounds:'All rounds',roundsDone:'{n} of {m} complete',certNode:'Certificate',certLocked:'Finish all eight rounds to earn the project completion certificate.',getCert:'Get the project certificate',project:'Town telecom network project',certDone:'has successfully completed every round of the network build and launch project: installing equipment, connecting jumper and fiber cables, switching on the site, tuning band and bandwidth, and passing the final acceptance test.',grade:'Grade',g3:'Excellent',g2:'Very good',g1:'Good',totalStars:'Total stars',issued:'Issued',signer:'Project manager',round:'Round',yourName:'Type your name',showCert:'Show my certificate',awarded:'This certificate is awarded to',playFree:'Free play',
+dropHere:'Drop the piece onto one of the towers',already:'Both towers already have a {p}',noPiece:'This tower already has a {p}',freeStory:'Random network faults! Check every card and fix what you find.',freeGoal:'Fix every fault and make the call.',
+aMap:'Project rounds',aSound:'Sound',aLang:'العربية',aHelp:'How to play',aRestart:'Restart level',aCall:'Call',aZoomA:'Inspect Ahmed’s tower',aZoomB:'Inspect Salma’s tower',zoomBtn:'Zoom',zTitle:'3D tower',dragHint:'Drag to turn the tower · zoom with the wheel or two fingers',rotL:'Turn left',rotR:'Turn right',zin:'Zoom in',zout:'Zoom out',autoRot:'Auto-turn',namesT:'Show names',capHint:'Tap any part name on the tower to see its job. Dashed orange parts are missing; drag them from the tray to their place on the tower.',v_full:'Whole tower',v_top:'Tower top',v_cab:'Cabinet',fixedTag:'Fixed part',installNow:'Install now',tapPin:'Tap any number on the picture to see the part’s name and job.',towerReady:'Tower ready and on air',towerOff:'Tower complete, carrier off',towerMissing:'{n} pieces missing',
+n_rod:'Lightning rod & light',n_ladder:'Cable ladder',n_cabinet:'Outdoor cabinet',n_power:'Power & batteries',n_fence:'Fence',
+i_rod:'The rod on top protects the tower from lightning, and the flashing red light warns planes that the tower is there.',i_ladder:'Technicians climb it with safety ropes, and the cables coming down from the top are fixed to it.',i_cabinet:'It protects the equipment from sun, rain and dust, and has cooling fans. The BBU goes inside it.',i_power:'It converts electricity for the equipment, and the batteries keep the tower running during a power cut.',i_fence:'It protects the tower site. Only authorised technicians may go inside.',
+ccDial:'Dialing…',ccRing:'Ringing…',ccConn:'Connected',ccFail:'Network unreachable',ccEnd:'Call ended',replyA:'Great! I can hear you clearly!',replyAv:'I can see you too! Great picture!',distKm:'Distance: 18 km',
+lanes1:'1 lane',lanes2:'2 lanes',lanes3:'3 lanes'}
+};
+
+const LEVELS=[
+ {icon:'tower',short:{ar:'المعدات العلوية',en:'Top equipment'},title:{ar:'تركيب المعدات العلوية',en:'Install the top equipment'},
+  story:{ar:'بداية المشروع! الخزانة و BBU جاهزة في الأسفل، لكن أعلى البرجين فارغ. اصعد وركّب الهوائي و RRU، ثم وصّلهما بكابل الجمبر.',en:'The project begins! The cabinet and BBU are ready below, but the tops of the towers are empty. Install the antenna and RRU, then join them with a jumper.'},
+  goal:{ar:'ركّب الهوائي و RRU والجمبر على البرجين، ثم صِل الفايبر واتصل.',en:'Install antenna, RRU and jumper on both towers, link the fiber, then call.'},
+  fact:{ar:'وحدة RRU تُركّب قرب الهوائي ليكون كابل الجمبر قصيرًا، فكلما قصر الكابل ضعفت الإشارة أقل.',en:'The RRU sits near the antenna so the jumper stays short. A shorter cable means less signal is lost.'},
+  badge:{ar:'فني الارتفاعات',en:'Tower Climber'},
+  cfg:{missing:[{t:'a',p:'antenna'},{t:'a',p:'rru'},{t:'a',p:'jumper'},{t:'a',p:'fiber'},{t:'b',p:'antenna'},{t:'b',p:'rru'},{t:'b',p:'jumper'},{t:'b',p:'fiber'}],carrier:true,towerBand:900,phoneBand:900,lanes:2,video:false,far:false,crowd:false}},
+ {icon:'tower',short:{ar:'الخزانة والفايبر',en:'Cabinet & fiber'},title:{ar:'الخزانة والفايبر',en:'Cabinet and fiber'},
+  story:{ar:'المعدات العلوية جاهزة. الآن ضع وحدة BBU داخل الخزانة، ثم مدّ كابل الفايبر من RRU في الأعلى إلى BBU في الأسفل.',en:'The top equipment is ready. Now put the BBU inside the cabinet, then run the fiber from the RRU up top down to the BBU.'},
+  goal:{ar:'ركّب BBU ثم وصّله بـ RRU بكابل الفايبر في البرجين.',en:'Install the BBU, then link it to the RRU with fiber on both towers.'},
+  fact:{ar:'الفايبر ينقل البيانات على شكل ومضات ضوء داخل خيط زجاجي أرفع من شعرة، ولا يفقد قوته تقريبًا مهما طال.',en:'Fiber carries data as flashes of light inside a glass thread thinner than a hair, and barely loses strength over long distances.'},
+  badge:{ar:'خبير الفايبر',en:'Fiber Expert'},
+  cfg:{missing:[{t:'a',p:'bbu'},{t:'a',p:'fiber'},{t:'b',p:'bbu'},{t:'b',p:'fiber'}],carrier:true,towerBand:900,phoneBand:900,lanes:2,video:false,far:false,crowd:false}},
+ {icon:'wave',short:{ar:'تشغيل الموقع',en:'Switch on'},title:{ar:'تشغيل الموقع',en:'Switch on the site'},
+  story:{ar:'كل المعدات مركّبة، لكن لا أحد يسمع شيئًا… الموجة الحاملة ما زالت متوقفة!',en:'All the equipment is installed, but nobody hears anything… the carrier is still off!'},
+  goal:{ar:'شغّل الموجة الحاملة ثم اتصل.',en:'Switch on the carrier, then call.'},
+  fact:{ar:'الموجة الحاملة تحمل صوتك مثل شاحنة تحمل الصناديق من مدينة إلى أخرى.',en:'A carrier wave carries your voice like a truck carries boxes from one town to another.'},
+  badge:{ar:'مُشغّل الموقع',en:'Site Starter'},
+  cfg:{missing:[],carrier:false,towerBand:900,phoneBand:900,lanes:2,video:false,far:false,crowd:false}},
+ {icon:'drop',short:{ar:'التردد',en:'Band'},title:{ar:'طابق التردد',en:'Match the band'},
+  story:{ar:'هاتف سلمى الجديد يعمل على تردد 1800، لكن البرج مضبوط على 900.',en:'Salma’s new phone works on 1800, but the tower is set to 900.'},
+  goal:{ar:'اجعل البرج والهاتف على نفس التردد.',en:'Put the tower and phone on the same band.'},
+  fact:{ar:'البرج والهاتف يجب أن يكونا على نفس التردد، مثل جهازي لاسلكي على نفس القناة.',en:'The tower and phone must use the same band, like two walkie-talkies on the same channel.'},
+  badge:{ar:'صائد الترددات',en:'Band Hunter'},
+  cfg:{missing:[],carrier:true,towerBand:900,phoneBand:1800,lanes:2,video:false,far:false,crowd:false}},
+ {icon:'video',short:{ar:'الفيديو',en:'Video'},title:{ar:'مكالمة فيديو!',en:'Video call!'},
+  story:{ar:'سلمى تريد أن تُري أحمد قطتها الجديدة بالفيديو! الفيديو يحتاج طريقًا أعرض للبيانات.',en:'Salma wants to show Ahmed her new kitten on video! Video needs a wider road for data.'},
+  goal:{ar:'وسّع عرض النطاق حتى يمر الفيديو.',en:'Widen the bandwidth so the video fits.'},
+  fact:{ar:'مكالمة الفيديو تحتاج بيانات أكثر بكثير من المكالمة الصوتية، لأنها ترسل صورًا كثيرة في كل ثانية.',en:'A video call needs far more data than a voice call, because it sends many pictures every second.'},
+  badge:{ar:'نجم الفيديو',en:'Video Star'},
+  cfg:{missing:[],carrier:true,towerBand:1800,phoneBand:1800,lanes:1,video:true,far:false,crowd:false}},
+ {icon:'pin',short:{ar:'القرية البعيدة',en:'Far village'},title:{ar:'القرية البعيدة',en:'The faraway village'},
+  story:{ar:'سلمى تزور جدتها في قرية بين الجبال، والرياح قطعت كابل الفايبر في برجها! هاتفها يعمل على التردّدين.',en:'Salma is visiting her grandma in a mountain village, and the wind cut the fiber cable on her tower! Her phone works on both bands.'},
+  goal:{ar:'أعد توصيل الفايبر واختر ترددًا يصل بعيدًا.',en:'Reconnect the fiber and pick a band that reaches far.'},
+  fact:{ar:'الترددات المنخفضة مثل 900 تسافر لمسافات أبعد، لذلك تُستخدم لتغطية القرى والأرياف.',en:'Low frequencies like 900 MHz travel farther, so they are used to cover villages and the countryside.'},
+  badge:{ar:'مستكشف القرى',en:'Village Explorer'},
+  cfg:{missing:[{t:'b',p:'fiber'}],carrier:true,towerBand:1800,phoneBand:'dual',lanes:2,video:false,far:true,crowd:false}},
+ {icon:'people',short:{ar:'المهرجان',en:'Festival'},title:{ar:'يوم المهرجان',en:'Festival day'},
+  story:{ar:'مهرجان كبير على الكورنيش والجميع يستخدم هواتفه! سلمى تريد أن تبث العرض لأحمد بالفيديو. أصلح كل شيء!',en:'A big festival on the seafront and everyone is on their phones! Salma wants to stream the show to Ahmed on video. Fix everything!'},
+  goal:{ar:'أصلح المعدات والموجة والتردد وعرض النطاق.',en:'Fix the equipment, carrier, band and bandwidth.'},
+  fact:{ar:'عندما يجتمع ناس كثيرون في مكان واحد، تضيف شركات الاتصالات سعة أكبر وأبراجًا صغيرة مؤقتة حتى لا تزدحم الشبكة.',en:'When lots of people gather in one place, phone companies add extra capacity and small temporary towers so the network doesn’t jam.'},
+  badge:{ar:'بطل المهرجان',en:'Festival Hero'},
+  cfg:{missing:[{t:'a',p:'antenna'},{t:'a',p:'jumper'},{t:'b',p:'fiber'}],carrier:false,towerBand:900,phoneBand:1800,lanes:2,video:true,far:false,crowd:true}},
+ {icon:'flag',short:{ar:'التسليم النهائي',en:'Final handover'},title:{ar:'اختبار التسليم النهائي',en:'Final acceptance test'},
+  story:{ar:'الجولة الأخيرة! مفتش الجودة سيختبر الشبكة قبل تسليم المشروع. وجد جمبر مفكوكًا في برج سلمى وفايبر ناقصًا في برج أحمد، والإعدادات غير مضبوطة لمكالمة فيديو.',en:'The final round! The quality inspector will test the network before the project is handed over. A jumper is loose on Salma’s tower, a fiber is missing on Ahmed’s, and the settings aren’t ready for a video call.'},
+  goal:{ar:'اجتز اختبار التسليم بمكالمة فيديو ناجحة.',en:'Pass the handover test with a working video call.'},
+  fact:{ar:'قبل تسليم أي موقع جديد، يُجري المهندسون اختبار قبول يتأكدون فيه من المكالمات والإنترنت وقوة الإشارة، ثم يوقّعون على تسليم المشروع.',en:'Before a new site is handed over, engineers run an acceptance test to check calls, internet and signal strength, then sign off the project.'},
+  badge:{ar:'مهندس التسليم',en:'Handover Engineer'},
+  cfg:{missing:[{t:'a',p:'fiber'},{t:'b',p:'jumper'}],carrier:true,towerBand:900,phoneBand:1800,lanes:2,video:true,far:false,crowd:false}}
+];
+const FACTS=LEVELS.map(l=>l.fact);
+
+/* ---------- state ---------- */
+const defP=()=>({stars:{},lang:'ar',sound:true,name:''});
+let P=defP();
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)P=Object.assign(defP(),r);}catch(e){}
+const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+let S=null;
+
+const t=(k,v)=>{let s=(T[P.lang]&&T[P.lang][k])??T.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
+const L=o=>o?(o[P.lang]??o.en):'';
+const totalStars=()=>Object.values(P.stars).reduce((a,b)=>a+b,0);
+const unlocked=n=>n===1||!!P.stars[n-1];
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,type='sine',v=.12,delay=0,f2){const c=AC;if(!c||!P.sound)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.05);}
+const SFX={
+ click:()=>tone(720,.07,'triangle',.08),
+ install:()=>{tone(180,.09,'square',.05);tone(520,.12,'triangle',.1,.07);tone(780,.14,'triangle',.08,.14);},
+ cable:()=>{tone(400,.25,'sine',.06,0,1200);tone(1200,.1,'triangle',.07,.25);},
+ on:()=>tone(300,.25,'sine',.1,0,900),
+ offs:()=>tone(700,.2,'sine',.08,0,200),
+ ring:()=>{for(let i=0;i<2;i++){tone(440,.35,'sine',.07,i*.55);tone(480,.35,'sine',.07,i*.55);}},
+ fail:()=>{tone(330,.18,'sawtooth',.06);tone(220,.35,'sawtooth',.06,.18,150);},
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.11,i*.11));tone(1319,.5,'sine',.08,.5);},
+ star:i=>tone(880+i*220,.25,'triangle',.1),
+ nope:()=>tone(200,.15,'square',.05),
+ chirp:()=>{const b=2600+Math.random()*900;tone(b,.06,'sine',.025,0,b*1.3);tone(b*1.1,.07,'sine',.022,.1,b*1.4);if(Math.random()<.5)tone(b*1.2,.05,'sine',.02,.22,b*1.5);}
+};
+const sfx=(n,a)=>{try{if(n!=='chirp')ac();SFX[n](a);}catch(e){}};
+
+/* ---------- call audio: dial tones, ringback, voices, busy tone ---------- */
+let LIVE=[],RING=null;
+function held(f,d,v=.07,delay=0,type='sine'){const c=AC;if(!c||!P.sound)return null;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.setValueAtTime(v,s+Math.max(.03,d-.03));g.gain.linearRampToValueAtTime(0,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.03);const n={o,g};LIVE.push(n);o.onended=()=>{LIVE=LIVE.filter(x=>x!==n);};return n;}
+function noise(d,v=.08,delay=0){const c=AC;if(!c||!P.sound)return;const b=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(c.destination);s.start(c.currentTime+delay);}
+function stopLive(){const c=AC;if(!c)return;const n=c.currentTime;LIVE.forEach(({o,g})=>{try{g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.04);o.stop(n+.06);}catch(e){}});LIVE=[];}
+const CALL={
+  dial(){const R=[697,770,852,941],C=[1209,1336,1477];for(let i=0;i<7;i++){const r=R[Math.floor(Math.random()*4)],c=C[Math.floor(Math.random()*3)];held(r,.09,.045,i*.13);held(c,.09,.045,i*.13);}return wait(7*130+300);},
+  ring(){const one=()=>{held(425,.9,.07);held(475,.9,.02);RING=setTimeout(one,1500);};one();},
+  stopRing(){clearTimeout(RING);RING=null;stopLive();},
+  pickup(){noise(.05,.12);held(1400,.05,.04,.06);},
+  fail(){[950,1400,1800].forEach((f,i)=>held(f,.28,.055,.1+i*.31));for(let i=0;i<3;i++)held(425,.22,.07,1.15+i*.44);},
+  hangup(){noise(.04,.08);held(620,.12,.06,.05);held(460,.16,.06,.2);}
+};
+function stopCallAudio(){clearTimeout(RING);RING=null;stopLive();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+let VOICES=[];
+function loadVoices(){try{VOICES=window.speechSynthesis?speechSynthesis.getVoices():[];}catch(e){VOICES=[];}}
+function pickVoice(who){const L=VOICES.filter(v=>(v.lang||'').toLowerCase().startsWith(P.lang));if(!L.length)return null;
+  const re=who==='B'?/female|salma|zariyah|hoda|amany|layla|mona|sana|jenny|aria|zira|samantha|karen|susan|libby/i:/\bmale\b|shakir|naayf|hamed|tarik|bassel|guy|david|mark|daniel|ryan/i;
+  return L.find(v=>re.test(v.name))||L[0];}
+/* phone-line chatter, used when the device has no voice for the current language */
+function babble(who,ms){const c=AC;if(!c||!P.sound)return;const base=who==='B'?330:240;let tt=c.currentTime+.02;const end=tt+ms/1000*.85;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.7;const out=c.createGain();out.gain.value=.6;bp.connect(out).connect(c.destination);
+  while(tt<end){const d=.08+Math.random()*.14,o=c.createOscillator(),g=c.createGain(),f=base*(.85+Math.random()*.4);o.type='sawtooth';o.frequency.setValueAtTime(f,tt);o.frequency.linearRampToValueAtTime(f*(.88+Math.random()*.3),tt+d);
+    g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.09,tt+.02);g.gain.linearRampToValueAtTime(0,tt+d);o.connect(g).connect(bp);o.start(tt);o.stop(tt+d+.02);tt+=d+(Math.random()<.2?.14:.03);}}
+function speak(text,who){return new Promise(res=>{let done=false;const cc=$('#callCard');const fin=()=>{if(done)return;done=true;cc.classList.remove('talk');res();};
+  cc.classList.add('talk');const est=Math.min(4200,1000+text.length*60);
+  if(!P.sound){setTimeout(fin,1400);return;}
+  const v=pickVoice(who);
+  if(v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.pitch=who==='B'?1.6:1.25;u.rate=P.lang==='ar'?.95:1.05;u.volume=1;
+    u.onend=fin;u.onerror=()=>{if(!done){babble(who,est);setTimeout(fin,est);}};speechSynthesis.speak(u);setTimeout(fin,est+3500);return;}catch(e){}}
+  babble(who,est);setTimeout(fin,est);});}
+let ccTimer=null,ccHide=null;
+function callCard(state,label){const el=$('#callCard');clearTimeout(ccHide);el.classList.remove('hide','dial','ring','conn','fail','end','talk');el.classList.add(state);
+  $('#ccAv').textContent=t('salma').charAt(0);$('#ccName').textContent=t('salma');$('#ccStat').textContent=label;
+  if(state==='conn'){const t0=Date.now();clearInterval(ccTimer);const up=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#ccTime').textContent='00:'+String(s).padStart(2,'0');};up();ccTimer=setInterval(up,500);}
+  else{clearInterval(ccTimer);if(state!=='end')$('#ccTime').textContent='';}}
+function hideCallCard(now,delay=0){clearTimeout(ccHide);const go=()=>{$('#callCard').classList.add('hide');clearInterval(ccTimer);};if(now)go();else ccHide=setTimeout(go,delay);}
+
+/* ---------- scene ---------- */
+function slot(k,p,ghost,real){return `<g class="slot" id="s-${k}-${p}"><g class="ghost-g">${ghost}</g><g class="real">${real}</g></g>`;}
+function towerSVG(k,x,pre='',y=440){
+  let lat='';const lv=[0,-56,-112,-168,-224,-280],hw=y=>58-38*(-y/280);
+  for(let i=0;i<lv.length-1;i++){const y1=lv[i],y2=lv[i+1],w1=hw(y1),w2=hw(y2),ym=(y1+y2)/2,wm=hw(ym);
+    lat+=`M${-w1} ${y1}L${wm} ${ym}L${-w2} ${y2}M${w1} ${y1}L${-wm} ${ym}L${w2} ${y2}M${-w2} ${y2}H${w2}`;}
+  let rungs='';for(let y=-266;y<=-124;y+=12)rungs+=`M1 ${y}H11`;
+  const antL=`<g transform="rotate(-3 -59 -312)"><rect x="-70" y="-354" width="22" height="82" rx="7" fill="url(#gAnt)" class="s-edge"/><path d="M-65 -346v66" stroke="#e3e9ec" stroke-width="2"/></g><path d="M-48 -344h5M-48 -284h5" stroke="#6d7880" stroke-width="3"/><rect x="-65" y="-274" width="4" height="6" rx="1" fill="#b9a46a"/><rect x="-57" y="-274" width="4" height="6" rx="1" fill="#b9a46a"/>`;
+  const antR=`<g transform="rotate(3 59 -312)"><rect x="48" y="-354" width="22" height="82" rx="7" fill="url(#gAnt)" class="s-edge"/><path d="M53 -346v66" stroke="#e3e9ec" stroke-width="2"/></g><path d="M43 -344h5M43 -284h5" stroke="#6d7880" stroke-width="3"/><rect x="53" y="-274" width="4" height="6" rx="1" fill="#b9a46a"/><rect x="61" y="-274" width="4" height="6" rx="1" fill="#b9a46a"/>`;
+  const antC=`<rect x="-10" y="-352" width="20" height="74" rx="6" fill="url(#gAnt)" class="s-edge" opacity=".95"/><rect x="-6" y="-279" width="4" height="5" rx="1" fill="#b9a46a"/>`;
+  const rruBox=(x0)=>`<rect x="${x0}" y="-252" width="28" height="44" rx="3" fill="url(#gRru)" stroke="#56636b" stroke-width="1.4"/><path d="M${x0+5} -248v36M${x0+9} -248v36M${x0+13} -248v36M${x0+17} -248v36M${x0+21} -248v36" class="s-fin"/><path d="M${x0+8} -255h12" stroke="#56636b" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x0+8}" cy="-206" r="2" fill="#b9a46a"/><circle cx="${x0+20}" cy="-206" r="2" fill="#f5c32c"/>`;
+  const fiberD='M-48 -206C-48 -190 -10 -196 3 -184V-140C3 -126 44 -134 64 -106M48 -206C48 -190 18 -196 9 -184V-140C9 -128 48 -140 74 -106';
+  const jumperD='M-60 -252C-82 -258 -80 -268 -63 -270M-48 -252C-40 -262 -50 -266 -55 -270M-44 -248C-26 -262 -10 -262 -4 -275M60 -252C82 -258 80 -268 63 -270M48 -252C40 -262 50 -266 55 -270';
+  return `<g class="tower" id="${pre}tw-${k}" transform="translate(${x} ${y})">
+  <rect class="hitbox" x="-112" y="-388" width="252" height="398" rx="24" fill="transparent"/>
+  <rect x="-100" y="-44" width="238" height="42" fill="url(#mesh)"/>
+  <path d="M-100 -48V0M-40 -48V0M20 -48V0M80 -48V0M138 -48V0M-100 -46H138" class="s-post"/>
+  <ellipse cx="18" cy="4" rx="128" ry="9" class="f-shadow"/>
+  <rect x="-94" y="-4" width="240" height="10" rx="3" fill="#cfd3cc"/>
+  <path d="${lat}" class="s-brace"/>
+  <path d="M-58 0L-20 -280M58 0L20 -280" class="s-leg"/>
+  <path d="M1 -272V-122M11 -272V-122" class="s-ladder"/><path d="${rungs}" class="s-ladder"/>
+  <rect x="44" y="-104" width="68" height="104" rx="4" fill="url(#gCab)" stroke="#8d989f" stroke-width="1.5"/>
+  <rect x="40" y="-111" width="76" height="9" rx="2" fill="#b7c0c6"/>
+  <rect x="50" y="-96" width="56" height="88" rx="2" fill="#27313a"/>
+  <path d="M53 -94V-10M103 -94V-10" stroke="#4a555e" stroke-width="1.5"/>
+  <rect x="54" y="-48" width="48" height="13" rx="1.5" fill="#4b5760"/><circle cx="58" cy="-41.5" r="1.6" class="led l2"/><path d="M64 -45h32M64 -41h32M64 -37h32" stroke="#36414a" stroke-width="1"/>
+  <rect x="54" y="-30" width="22" height="18" rx="1.5" fill="#3a454e"/><rect x="80" y="-30" width="22" height="18" rx="1.5" fill="#3a454e"/>
+  <path d="M112 -100L130 -94V-8L112 -2Z" fill="#c9d0d5" stroke="#8d989f" stroke-width="1.5"/>
+  <path d="M116 -82l10 2M116 -76l10 2M116 -70l10 2M116 -28l10 1M116 -22l10 1" stroke="#8d989f" stroke-width="1.4"/>
+  <path d="M121 -54l5 9h-10z" fill="#f2c31f" stroke="#3a3a3a" stroke-width="1"/>
+  ${slot(pre+k,'bbu',`<rect x="54" y="-90" width="48" height="36" rx="1.5" class="ghost"/>`,
+   `<rect x="54" y="-90" width="48" height="17" rx="1.5" fill="#5f6c75" stroke="#1d2328"/><path d="M68 -88v13M80 -88v13M92 -88v13" stroke="#1d2328" stroke-width="1.2"/><circle cx="58" cy="-85" r="1.6" class="led"/><circle cx="62" cy="-85" r="1.6" class="led l2"/><circle cx="58" cy="-79" r="1.6" fill="#f2b51f"/><rect x="54" y="-70" width="48" height="14" rx="1.5" fill="#56626b" stroke="#1d2328"/><rect x="70" y="-66" width="6" height="4" rx="1" fill="#f5c32c"/><rect x="80" y="-66" width="6" height="4" rx="1" fill="#f5c32c"/><rect x="92" y="-66" width="6" height="4" rx="1" fill="#2e7fd0"/><circle cx="58" cy="-63" r="1.6" class="led"/>`)}
+  <path d="M-56 -284v-12M56 -284v-12M-56 -295H56M-28 -284v-11M0 -284v-11M28 -284v-11" class="s-rail"/>
+  <rect x="-58" y="-286" width="116" height="8" rx="2" fill="#7f8c94"/>
+  <path d="M-44 -360V-282M44 -360V-282" class="s-pipe"/>
+  <path d="M0 -284V-378" class="s-pipe" style="stroke-width:3"/>
+  <circle cx="0" cy="-382" r="5.5" class="beacon"/>
+  <path d="M-27 -218H-40M-28 -240H-40M27 -218H40M28 -240H40" stroke="#6d7880" stroke-width="3"/>
+  ${slot(pre+k,'rru',`<rect x="-68" y="-252" width="28" height="44" rx="3" class="ghost"/><rect x="40" y="-252" width="28" height="44" rx="3" class="ghost"/>`,rruBox(-68)+rruBox(40))}
+  ${slot(pre+k,'antenna',`<rect x="-70" y="-354" width="22" height="82" rx="7" class="ghost"/><rect x="-10" y="-352" width="20" height="74" rx="6" class="ghost"/><rect x="48" y="-354" width="22" height="82" rx="7" class="ghost"/>`,antC+antL+antR)}
+  ${slot(pre+k,'jumper',`<path d="${jumperD}" class="ghost"/>`,`<path d="${jumperD}" class="s-jumper"/>`)}
+  ${slot(pre+k,'fiber',`<path d="${fiberD}" class="ghost"/>`,`<path d="${fiberD}" class="s-fiber-e"/><path d="${fiberD}" class="s-fiber"/>`)}
+  <path class="flow" d="${fiberD}"/><path class="flow j" d="${jumperD}"/>
+  <g class="waves"><path d="M-82 -338q-12 22 0 44M-95 -348q-19 32 0 64"/><path d="M82 -338q12 22 0 44M95 -348q19 32 0 64"/></g>
+  </g>`;
+}
+function kid(x,side,shirt,hair){
+  return `<g transform="translate(${x} 548)">
+  <ellipse cx="0" cy="3" rx="28" ry="5" class="f-shadow"/>
+  <rect x="-15" y="-42" width="12" height="42" rx="4" class="f-pants"/><rect x="3" y="-42" width="12" height="42" rx="4" class="f-pants"/>
+  <rect x="-18" y="-4" width="16" height="8" rx="3" class="f-shoe"/><rect x="2" y="-4" width="16" height="8" rx="3" class="f-shoe"/>
+  <rect x="-24" y="-82" width="48" height="48" rx="16" fill="${shirt}"/>
+  <path d="M${-side*20} -72q${-side*9} 20 ${-side*5} 34" class="s-arm"/>
+  <path d="M${side*19} -72q${side*14} -8 ${side*1} -24" class="s-arm"/>
+  <circle cx="0" cy="-102" r="25" class="f-skin"/>
+  ${hair}
+  <circle cx="-8" cy="-102" r="2.8" class="f-ink"/><circle cx="8" cy="-102" r="2.8" class="f-ink"/>
+  <path d="M-7 -92q7 6 14 0" class="s-smile"/>
+  <circle cx="-15" cy="-94" r="4" class="f-cheek"/><circle cx="15" cy="-94" r="4" class="f-cheek"/>
+  <rect x="${side*17-6}" y="-112" width="12" height="21" rx="3" fill="#23313a"/>
+  <rect x="${side*17-4}" y="-109" width="8" height="13" rx="1" fill="#7fe3c6"/></g>`;
+}
+function palm(x,y,s,flip=1){
+  const leaves=[-28,8,44,128,166,204].map((a,i)=>`<path transform="rotate(${a})" d="M0 0C-22 -16 -50 -14 -66 6C-50 -2 -40 0 -32 2C-24 -6 -12 -6 0 0Z" fill="${i%2?'#3f9a4f':'#2f7f40'}"/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s*flip} ${s})"><path d="M0 0C6 -40 -2 -84 8 -124" stroke="#8a6a45" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-1 -20h8M0 -44h8M2 -68h8M4 -92h8" stroke="#6f5235" stroke-width="2"/><g transform="translate(8 -124)"><g class="sway">${leaves}<circle cx="-4" cy="6" r="4.5" fill="#7a5a30"/><circle cx="4" cy="7" r="4.5" fill="#6b4c27"/></g></g></g>`;
+}
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-34" width="8" height="34" rx="3" fill="#7a5a3a"/><g class="sway"><circle cx="0" cy="-50" r="22" fill="#4fa35a"/><circle cx="-16" cy="-38" r="15" fill="#5bb565"/><circle cx="16" cy="-40" r="16" fill="#48994f"/></g></g>`;
+const bush=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-12" cy="-8" rx="16" ry="12" fill="#57ad5f"/><ellipse cx="10" cy="-10" rx="18" ry="14" fill="#4c9f54"/><ellipse cx="0" cy="-4" rx="20" ry="9" fill="#62b86a"/></g>`;
+function flowers(){let f='';const cols=['#ff6b6b','#ffd166','#ffffff','#f497c4','#9b8cff'];for(let i=0;i<40;i++){const x=(i*97+13)%1000,y=446+(i*37)%16;if((x>140&&x<390)||(x>590&&x<840))continue;f+=`<g transform="translate(${x} ${y})"><path d="M0 0V8" stroke="#3f8f46" stroke-width="1.6"/><circle r="3.2" fill="${cols[i%5]}"/><circle r="1.2" fill="#f2b51f"/></g>`;}return f;}
+const bfly=(x,y,c,cls='')=>`<g transform="translate(${x} ${y})"><g class="bfly ${cls}"><ellipse class="wing" cx="-4" cy="0" rx="5" ry="7" fill="${c}"/><ellipse class="wing" cx="4" cy="0" rx="5" ry="7" fill="${c}"/><rect x="-1" y="-5" width="2" height="10" rx="1" fill="#2b2b2b"/></g></g>`;
+const cloud=(y,s,delay,dur)=>`<g transform="translate(0 ${y}) scale(${s})"><g class="cloud" style="animation-delay:${delay}s;animation-duration:${dur}s"><ellipse cx="0" cy="0" rx="48" ry="16"/><circle cx="-18" cy="-8" r="18"/><circle cx="10" cy="-16" r="24"/><circle cx="34" cy="-4" r="15"/></g></g>`;
+const balloonsSVG=()=>[[560,'#ff6b6b'],[600,'#ffd166'],[640,'#4fb3d9'],[680,'#f497c4'],[520,'#7bd389'],[720,'#9b8cff']].map(([x,c])=>`<g class="bal"><path d="M${x} 590q-6 30 4 60" stroke="#6b7a82" stroke-width="1.2" fill="none"/><ellipse cx="${x}" cy="570" rx="17" ry="21" fill="${c}"/><path d="M${x-6} 562q3 -8 9 -8" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/><path d="M${x-3} 591h6l-3 -4z" fill="${c}"/></g>`).join('');
+
+function buildScene(){
+  let rays='';for(let i=0;i<12;i++){const a=i*30*Math.PI/180;rays+=`M${(880+Math.cos(a)*48).toFixed(1)} ${(80+Math.sin(a)*48).toFixed(1)}L${(880+Math.cos(a)*66).toFixed(1)} ${(80+Math.sin(a)*66).toFixed(1)}`;}
+  let city='';[[0,340,44,52],[48,322,36,70],[88,350,52,42],[144,332,34,60],[470,346,40,46],[514,326,30,66],[600,352,46,40]].forEach(r=>{city+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="2" fill="#e9eef0"/>`;for(let wy=r[1]+8;wy<r[1]+r[3]-8;wy+=12)for(let wx=r[0]+6;wx<r[0]+r[2]-6;wx+=10)city+=`<rect x="${wx}" y="${wy}" width="5" height="6" fill="#9fc4d6"/>`;});
+  city+=`<g transform="translate(570 392)"><rect x="-6" y="-92" width="12" height="92" fill="#f1ede4"/><rect x="-10" y="-72" width="20" height="5" fill="#d9d2c3"/><path d="M-6 -92L0 -110L6 -92Z" fill="#2d9b7d"/><circle cy="-113" r="2" fill="#f2b51f"/></g>`;
+  let crowd='';for(let i=0;i<10;i++){const x=600+i*22+(i%2)*5,y=550-(i%3)*4,c=['#e8574d','#2e7fd0','#f2b51f','#14896d','#9b59b6'][i%5];crowd+=`<rect x="${x-9}" y="${y-30}" width="18" height="26" rx="7" fill="${c}"/><rect x="${x-7}" y="${y-6}" width="14" height="8" rx="3" fill="#355574"/><circle cx="${x}" cy="${y-38}" r="9" class="f-skin"/>`;}
+  let flags='';for(let i=0;i<20;i++){const x=20+i*50,y=50+Math.sin((i/19)*Math.PI)*24;flags+=`<path fill="${['#ef4b3f','#14896d','#f2b51f'][i%3]}" d="M${x} ${y.toFixed(1)}l16 0l-8 16z"/>`;}
+  $('#scene').innerHTML=`
+  <defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc2ec"/><stop offset=".7" stop-color="#bfe6f7"/><stop offset="1" stop-color="#e6f6fb"/></linearGradient>
+   <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f97c9"/><stop offset="1" stop-color="#5cbde0"/></linearGradient>
+   <radialGradient id="sunglow"><stop offset="0" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c2" stop-opacity="0"/></radialGradient>
+   <linearGradient id="gAnt" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd5da"/></linearGradient>
+   <linearGradient id="gRru" x1="0" x2="1"><stop offset="0" stop-color="#b9c2c9"/><stop offset="1" stop-color="#7a8790"/></linearGradient>
+   <linearGradient id="gCab" x1="0" x2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset="1" stop-color="#c8cfd4"/></linearGradient>
+   <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#8f9ba2" stroke-width=".8" opacity=".55"/></pattern>
+  </defs>
+  <rect width="1000" height="560" fill="url(#sky)"/>
+  <circle cx="880" cy="80" r="90" fill="url(#sunglow)"/>
+  <path class="sunrays" d="${rays}" stroke="#ffd34e" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="880" cy="80" r="36" fill="#ffd95e"/><circle cx="880" cy="80" r="28" fill="#ffe27d"/>
+  ${cloud(70,1,-10,80)}${cloud(150,.7,-45,95)}${cloud(40,.55,-62,110)}${cloud(115,.85,-28,72)}
+  <g class="flock" style="animation-delay:-8s"><path class="bird" d="M0 120q6 -7 12 0q6 -7 12 0"/><path class="bird" d="M28 108q5 -6 10 0q5 -6 10 0" style="animation-delay:-.2s"/><path class="bird" d="M20 132q5 -6 10 0q5 -6 10 0" style="animation-delay:-.1s"/></g>
+  <g id="decor-city">
+   <rect x="0" y="352" width="1000" height="44" fill="url(#sea)"/>
+   <path class="shine" d="M20 364H980M60 376H940M10 388H990"/>
+   <g class="boat"><g transform="translate(260 368)"><path d="M-22 0h44l-8 9h-28z" fill="#ffffff" stroke="#5c6b73"/><path d="M0 -2V-38L-18 -4Z" fill="#fff"/><path d="M2 -34L18 -6H2Z" fill="#ef6b5b"/></g></g>
+   ${city}
+  </g>
+  <g id="decor-far" class="hide">
+   <path d="M0 400L90 300L170 380L270 270L380 390L470 320L560 395L660 280L760 380L860 300L1000 390V420H0Z" fill="#a9bcc9"/>
+   <path d="M260 282l10 -12 10 12zM650 292l10 -12 12 14z" fill="#fff" opacity=".8"/>
+   <g transform="translate(950 408)"><rect x="-16" y="-18" width="32" height="22" fill="#f4e6cf"/><path d="M-20 -18L0 -34L20 -18Z" fill="#c4553d"/></g>
+   <g transform="translate(790 412)"><rect x="-12" y="-14" width="24" height="18" fill="#f4e6cf"/><path d="M-16 -14L0 -26L16 -14Z" fill="#c4553d"/></g>
+   <path d="M330 300H600" stroke="#d27c14" stroke-width="3" stroke-dasharray="8 7"/>
+  </g>
+  <path d="M0 400Q200 372 420 396T820 388T1000 384V560H0Z" fill="#a9d68f"/>
+  ${palm(30,420,.8)}${palm(965,412,.75,-1)}${tree(160,404,.7)}${tree(880,398,.6)}
+  <path d="M0 440Q260 412 520 436T1000 430V560H0Z" fill="#8cc66f"/>
+  <g id="decor-crowd" class="hide"><path d="M0 50Q500 98 1000 50" stroke="#7f8c94" stroke-width="2" fill="none"/>${flags}</g>
+  ${towerSVG('a',250)}${towerSVG('b',700)}
+  ${bush(115,464,.9)}${bush(408,462,.8)}${bush(560,466,.9)}${bush(870,462,.8)}${bush(985,464,.9)}
+  ${flowers()}
+  ${palm(522,458,.62)}
+  ${bfly(380,425,'#f497c4')}${bfly(470,410,'#ffd166','b2')}
+  <rect x="0" y="466" width="1000" height="6" fill="#d9dcd6"/>
+  <rect x="0" y="472" width="1000" height="46" fill="#9aa3a9"/>
+  <path d="M0 495H1000" stroke="#fff" stroke-width="3.5" stroke-dasharray="26 22"/>
+  <g transform="translate(0 452)"><g class="car-a"><path d="M10 40V22Q12 12 24 10L62 6Q74 -14 98 -16H150Q170 -16 184 6L214 12Q226 16 226 30V40Q226 46 220 46H16Q10 46 10 40Z" fill="#2f7fb3"/><path d="M76 4Q86 -8 102 -8H122V4Z" fill="#d9eef7"/><path d="M130 -8H150Q164 -8 172 4H130Z" fill="#d9eef7"/><g class="wheel"><circle cx="58" cy="46" r="15" fill="#2a2f33"/><circle cx="58" cy="46" r="6" fill="#c7d0d6"/><path d="M52 46h12" stroke="#2a2f33" stroke-width="2"/></g><g class="wheel"><circle cx="182" cy="46" r="15" fill="#2a2f33"/><circle cx="182" cy="46" r="6" fill="#c7d0d6"/><path d="M176 46h12" stroke="#2a2f33" stroke-width="2"/></g><rect x="212" y="18" width="12" height="8" rx="3" fill="#ffe28a"/></g></g>
+  <g transform="translate(0 446)"><g class="bus-a"><rect x="0" y="-34" width="250" height="78" rx="12" fill="#f2b51f"/><rect x="0" y="22" width="250" height="8" fill="#e09a0e"/><rect x="10" y="-24" width="34" height="30" rx="5" fill="#d9eef7"/>${[56,96,136,176,212].map(x=>`<rect x="${x}" y="-24" width="30" height="24" rx="4" fill="#d9eef7"/>`).join('')}<rect x="2" y="16" width="8" height="8" rx="2" fill="#fff6c2"/><g class="wheel"><circle cx="52" cy="46" r="15" fill="#2a2f33"/><circle cx="52" cy="46" r="6" fill="#c7d0d6"/><path d="M46 46h12" stroke="#2a2f33" stroke-width="2"/></g><g class="wheel"><circle cx="200" cy="46" r="15" fill="#2a2f33"/><circle cx="200" cy="46" r="6" fill="#c7d0d6"/><path d="M194 46h12" stroke="#2a2f33" stroke-width="2"/></g></g></g>
+  <rect x="0" y="518" width="1000" height="6" fill="#d9dcd6"/>
+  <rect x="0" y="524" width="1000" height="36" fill="#ece5d6"/>
+  <path d="M0 542H1000${Array.from({length:25},(_,i)=>`M${i*42} 524V560`).join('')}" stroke="#ddd3bf" stroke-width="1.5"/>
+  <g id="crowdPeople" class="hide">${crowd}</g>
+  ${kid(445,1,'#f2b84b','<path d="M-26 -104C-28 -134 25 -136 26 -106C17 -118 -2 -124 -26 -104Z" class="f-hair"/>')}
+  ${kid(885,-1,'#f08a7a','<path d="M-27 -98C-31 -136 31 -136 27 -98C25 -114 10 -124 -2 -120C-10 -118 -21 -112 -27 -98Z" class="f-hair2"/><path d="M-25 -102C-36 -82 -32 -66 -23 -62C-25 -76 -23 -90 -19 -100Z" class="f-hair2"/><path d="M23 -102C36 -82 32 -66 23 -62C25 -76 23 -90 19 -100Z" class="f-hair2"/><path d="M12 -128l12 -9 3 14z" fill="#2fb59a"/>')}
+  <g id="fireworks" class="hide"><g class="firework" transform="translate(470 120)"><circle r="40" stroke="#f2b51f"/><circle r="26" stroke="#e8574d" style="animation-delay:.3s"/></g><g class="firework" transform="translate(560 70)"><circle r="34" stroke="#38c49c" style="animation-delay:.6s"/><circle r="20" stroke="#2e7fd0" style="animation-delay:.2s"/></g></g>
+  <g id="balloons" class="balloons hide">${balloonsSVG()}</g>
+  <path id="beam" class="beam hide" d="M462 450C390 330 240 230 191 100C320 -8 520 -8 641 100C710 230 800 330 868 450"/>
+  <circle id="pkt" class="pkt hide" r="8"/>
+  <g id="failX" class="hide"><circle r="17" fill="#d6463f"/><path d="M-6 -6l12 12M6 -6l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+}
+
+/* ---------- logic ---------- */
+const demand=()=>Math.min(3,(S.video?3:1)+(S.crowd?1:0));
+const supports=b=>S.phoneBand==='dual'||S.phoneBand===b;
+const bandOk=()=>supports(S.towerBand)&&(!S.far||S.towerBand===900);
+const count=()=>TW.reduce((n,k)=>n+PARTS.filter(p=>S.inst[k][p]).length,0);
+const towerDone=k=>PARTS.every(p=>S.inst[k][p]);
+const depsOk=(k,p)=>(DEPS[p]||[]).every(d=>S.inst[k][d]);
+const canInstall=(k,p)=>!S.inst[k][p]&&depsOk(k,p);
+function issues(){const r=[];if(count()<TOTAL)r.push('towers');if(!S.carrier)r.push('carrier');if(!bandOk())r.push('band');if(S.lanes<demand())r.push('bw');return r;}
+function bars(){const i=issues();if(i.includes('towers')||i.includes('carrier'))return 0;if(i.includes('band'))return 1;return i.includes('bw')?2:3;}
+const issueText=k=>k==='band'&&S.far&&supports(S.towerBand)?t('iss_bandFar'):t('iss_'+k);
+const hintText=k=>k==='band'&&S.far&&supports(S.towerBand)?t('hint_bandFar'):t('hint_'+k);
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function closeDeps(list){const out=[...list];const has=(k,p)=>out.some(m=>m.t===k&&m.p===p);
+  list.forEach(m=>{for(const c in DEPS)if(DEPS[c].includes(m.p)&&!has(m.t,c))out.push({t:m.t,p:c});});return out;}
+function genFree(){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  let video=Math.random()<.5;const far=Math.random()<.3,crowd=!far&&Math.random()<.35;
+  const iss=shuffle(['towers','carrier','band','bw']).slice(0,2+Math.floor(Math.random()*2));
+  const phoneBand=far?'dual':pick([900,1800]);
+  const towerBand=iss.includes('band')?(far?1800:(phoneBand===900?1800:900)):(far?900:phoneBand);
+  if(iss.includes('bw')&&!video&&!crowd)video=true;
+  const need=Math.min(3,(video?3:1)+(crowd?1:0));
+  const lanes=iss.includes('bw')?1+Math.floor(Math.random()*(need-1)):need+Math.floor(Math.random()*(4-need));
+  let missing=[];if(iss.includes('towers')){const all=[];TW.forEach(k=>PARTS.forEach(p=>all.push({t:k,p})));missing=closeDeps(shuffle(all).slice(0,1+Math.floor(Math.random()*2)));}
+  return {icon:'sparkle',free:true,title:{ar:T.ar.freePlay,en:T.en.freePlay},story:{ar:T.ar.freeStory,en:T.en.freeStory},goal:{ar:T.ar.freeGoal,en:T.en.freeGoal},fact:pick(FACTS),badge:null,
+    cfg:{missing,carrier:!iss.includes('carrier'),towerBand,phoneBand,lanes,video,far,crowd}};
+}
+function setupLevel(id,intro=true){
+  const lv=id==='free'?genFree():LEVELS[id-1],c=lv.cfg,inst={a:{},b:{}};
+  TW.forEach(k=>PARTS.forEach(p=>inst[k][p]=c.missing!=='all'));
+  if(Array.isArray(c.missing))c.missing.forEach(m=>inst[m.t][m.p]=false);
+  S={id,lv,inst,carrier:c.carrier,towerBand:c.towerBand,phoneBand:c.phoneBand,lanes:c.lanes,video:c.video,far:c.far,crowd:c.crowd,calls:0,phase:'idle',busy:false};
+  resetCallVisuals();
+  closeModal();renderAll();
+  if(intro)showIntro();
+}
+
+/* ---------- rendering ---------- */
+function applyLang(){
+  const h=document.documentElement;h.lang=P.lang;h.dir=P.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  document.querySelectorAll('svg[data-ic]').forEach(el=>{el.setAttribute('viewBox','0 0 24 24');el.setAttribute('fill','none');el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','2');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');el.innerHTML=IC[el.dataset.ic];});
+  $('#tagA').textContent=t('towerA');$('#tagB').textContent=t('towerB');$('#nameA').textContent=t('ahmed');$('#nameB').textContent=t('salma');
+  $('#distTag').textContent=t('distKm');
+  $('#btnLang').textContent=P.lang==='ar'?'EN':'ع';
+  [['#btnMap','aMap'],['#btnSound','aSound'],['#btnLang','aLang'],['#btnHelp','aHelp'],['#btnRestart','aRestart'],['#btnCall','aCall'],['#zoomA','aZoomA'],['#zoomB','aZoomB']].forEach(([s,k])=>{$(s).setAttribute('aria-label',t(k));$(s).title=t(k);});
+  ['#bubA','#bubB','#toast','#callCard'].forEach(s=>$(s).setAttribute('dir',P.lang==='ar'?'rtl':'ltr'));
+  ['#zoomA','#zoomB'].forEach(s=>$(s).innerHTML=IC.zoom+'<span>'+t('zoomBtn')+'</span>');
+}
+function renderAll(){if(!S)return;renderHeader();renderScene();renderTray();renderPanel();renderMission();}
+function renderHeader(){
+  $('#lvlPill').textContent=S.id==='free'?t('freePlay'):t('levelOf',{n:S.id,m:LEVELS.length});
+  $('#starPill').innerHTML=`<span class="star">${IC.star}</span>${totalStars()}`;
+  $('#btnSound').innerHTML=P.sound?IC.sound:IC.mute;
+  renderRounds();
+}
+const projectDone=()=>!!P.stars[LEVELS.length];
+function miniStars(n){return `<span class="ms">${[0,1,2].map(j=>`<svg viewBox="0 0 24 24" fill="currentColor" class="${j<n?'got':''}">${STARP}</svg>`).join('')}</span>`;}
+function renderRounds(){
+  const m=LEVELS.length,done=LEVELS.filter((_,i)=>P.stars[i+1]).length;
+  let h=`<div class="rt"><b>${t('roundsTitle')}</b><small>${t('roundsDone',{n:done,m})}</small></div>`;
+  LEVELS.forEach((lv,i)=>{const n=i+1,s=P.stars[n]||0,ok=unlocked(n),cur=S&&S.id===n;
+    h+=`${i?`<span class="rline ${P.stars[n-1]?'done':''}"></span>`:''}<button class="rd ${s?'done':''} ${cur?'cur':''}" data-r="${n}" ${ok?'':'disabled'} title="${t('round')} ${n}: ${L(lv.title)}"><span class="c">${s?IC.check:n}</span><small>${L(lv.short)}</small>${miniStars(s)}</button>`;});
+  const got=projectDone();
+  h+=`<span class="rline ${got?'done':''}"></span><button class="rd cert ${got?'got':''}" data-r="cert" title="${t('cert')}"><span class="c">${IC.medal}</span><small>${t('certNode')}</small><span class="ms"></span></button>`;
+  const el=$('#rounds');el.innerHTML=h;
+  el.querySelectorAll('.rd').forEach(b=>b.onclick=()=>{sfx('click');const r=b.dataset.r;
+    if(r==='cert'){if(got)showCert();else toast(t('certLocked'),3600);return;}setupLevel(+r);});
+  const c=el.querySelector('.rd.cur');if(c&&el.scrollWidth>el.clientWidth){const cr=c.getBoundingClientRect(),er=el.getBoundingClientRect();el.scrollLeft+=cr.left-er.left-er.width/2+cr.width/2;}
+}
+function renderScene(){
+  TW.forEach(k=>{PARTS.forEach(p=>$(`#s-${k}-${p}`).classList.toggle('on',S.inst[k][p]));
+    const done=towerDone(k);$('#tw-'+k).classList.toggle('live',done&&S.carrier);
+    $('#ok'+k.toUpperCase()).classList.toggle('off',!done);});
+  $('#decor-far').classList.toggle('hide',!S.far);$('#decor-city').classList.toggle('hide',S.far);
+  $('#distTag').classList.toggle('hide',!S.far);
+  $('#decor-crowd').classList.toggle('hide',!S.crowd);$('#crowdPeople').classList.toggle('hide',!S.crowd);
+  $('#fireworks').classList.toggle('hide',!(S.crowd&&S.phase==='connected'));
+  const b=$('#btnCall');b.disabled=S.busy;b.classList.toggle('ready',!S.busy&&issues().length===0&&S.phase!=='connected');
+}
+function renderTray(){
+  $('#pieces').innerHTML=PARTS.map(p=>{const left=TW.filter(k=>!S.inst[k][p]).length,wait=left&&!TW.some(k=>canInstall(k,p));
+    return `<button class="piece ${left?'':'done'} ${wait?'wait':''}" data-p="${p}" aria-label="${t(p)}">${left?`<span class="cnt">×${left}</span>`:`<span class="cnt">✓</span>`}${PIECE_SVG[p]}<span>${t(p)}</span></button>`;}).join('');
+  const n=count();$('#ringTxt').textContent=n+'/'+TOTAL;$('#ringArc').style.strokeDashoffset=169.6*(1-n/TOTAL);
+}
+function wavePath(on){let d='M0 22';if(on){for(let x=0;x<=400;x+=4)d+=`L${x} ${(22+Math.sin(x/100*Math.PI*2*2)*15).toFixed(1)}`;}else d+='H400';return d;}
+function renderPanel(){
+  const n=count();
+  $('#sumT').className='sum '+(n===TOTAL?'ok':'warn');
+  $('#sumT').innerHTML=`${IC.tower}<div><b>${t('towers')}${n===TOTAL?' ✓':''}</b><small>${t('nOf',{n,m:TOTAL})}</small></div>`;
+  const br=bars();$('#sumS').className='sum '+(br===3?'ok':br===0?'bad':'warn');
+  $('#sumS').innerHTML=`${IC.bars(br)}<div><b>${t('signal')}</b><small>${t('barsOf',{n:br})}</small></div>`;
+  $('#sumC').className='sum '+({connected:'ok',dropped:'bad',calling:'warn'}[S.phase]||'');
+  $('#sumC').innerHTML=`${IC.phone}<div><b>${t('call')}</b><small>${t('st_'+S.phase)}</small></div>`;
+  const cc=$('#cardCarrier');cc.classList.toggle('ok',S.carrier);cc.classList.toggle('issue',!S.carrier);
+  cc.querySelector('.num').innerHTML=S.carrier?IC.check:'1';
+  $('#chipCarrier').textContent=S.carrier?t('chipOn')+' ✓':t('chipOff');
+  $('#togCarrier').classList.toggle('on',S.carrier);$('#togCarrier').setAttribute('aria-pressed',S.carrier);
+  $('#togTxt').textContent=S.carrier?t('on'):t('off');
+  const wp=$('#wavePath');wp.setAttribute('d',wavePath(S.carrier));wp.setAttribute('class',S.carrier?'wave-on':'wave-off');
+  const bo=bandOk(),cb=$('#cardBand');cb.classList.toggle('ok',bo);cb.classList.toggle('issue',!bo);
+  cb.querySelector('.num').innerHTML=bo?IC.check:'2';
+  $('#chipBand').textContent=bo?t('chipMatch')+' ✓':(S.far&&supports(S.towerBand)?t('chipFar'):t('chipNoMatch'));
+  const sh=b=>b===900?'<i class="sh-c"></i>':'<i class="sh-d"></i>';
+  const ph=S.phoneBand==='dual'?`<span class="fchip">${sh(900)}900</span><span class="fchip">${sh(1800)}1800</span>`:`<span class="fchip">${sh(S.phoneBand)}${S.phoneBand}</span>`;
+  const ics=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${d}</svg>`;
+  $('#bandCmp').innerHTML=`<div class="side">${ics(IC.towerSm)}<span class="fchip">${sh(S.towerBand)}${S.towerBand}</span></div><span class="eq ${bo?'':'ne'}">${bo?'=':'≠'}</span><div class="side" style="justify-content:flex-end">${ics(IC.mobile)}${ph}</div>`;
+  $('#b900').classList.toggle('sel',S.towerBand===900);$('#b1800').classList.toggle('sel',S.towerBand===1800);
+  $('#b900').setAttribute('aria-pressed',S.towerBand===900);$('#b1800').setAttribute('aria-pressed',S.towerBand===1800);
+  $('#farNote').classList.toggle('hide',!S.far);$('#farNote').innerHTML=IC.pin+'<span>'+t('farNote')+'</span>';
+  const need=demand(),wo=S.lanes>=need,cw=$('#cardBw');cw.classList.toggle('ok',wo);cw.classList.toggle('issue',!wo);
+  cw.querySelector('.num').innerHTML=wo?IC.check:'3';
+  $('#chipBw').textContent=wo?t('chipClear')+' ✓':t('chipJam');
+  $('#bwNeed').textContent=`${S.video?t('needVideo'):t('needVoice')}${S.crowd?' + '+t('crowd'):''} · ${t('needs')} ${t('lanes'+need)}`;
+  const sym=S.video?'▶':'♪';
+  $('#lanes').className='lanes'+(wo?'':' jam');
+  $('#lanes').innerHTML=[1,2,3].map(i=>`<div class="lane ${i<=S.lanes?'':'off'}">${i<=S.lanes?[0,1,2].map(j=>`<span class="p" style="animation-delay:${-(j*0.75+i*0.3)}s">${sym}</span>`).join(''):''}</div>`).join('');
+  [1,2,3].forEach(i=>{$('#w'+i).classList.toggle('sel',S.lanes===i);$('#w'+i).setAttribute('aria-pressed',S.lanes===i);});
+}
+function renderMission(){
+  const m=$('#mission'),iss=issues();m.classList.remove('bad','win');let ic=IC[S.lv.icon]||IC.tower,T1,T2;
+  if(S.phase==='calling'){T1=t('callingT');T2=t('callingS');ic=IC.phone;}
+  else if(S.phase==='connected'){T1=t('yay');T2=t('yaySub');ic=IC.star;m.classList.add('win');}
+  else if(S.phase==='dropped'){T1=t('oops');T2=issueText(S.lastIssue||iss[0]||'towers');ic=IC.sparkle;m.classList.add('bad');}
+  else{T1=L(S.lv.title);T2=S.calls>0?t('tryAgain'):(iss.length?L(S.lv.goal):t('ready'));}
+  $('#missionIc').innerHTML=ic;$('#missionT').textContent=T1;$('#missionS').textContent=T2;
+}
+
+/* ---------- interactions ---------- */
+let toastT=null;
+function toast(msg,ms=2800){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms);}
+let bubT={};
+function bubble(w,msg,ms=2600){const el=$('#bub'+w);el.textContent=msg;el.classList.add('show');clearTimeout(bubT[w]);bubT[w]=setTimeout(()=>el.classList.remove('show'),ms);}
+function changed(){if(S.phase==='dropped'){S.phase='idle';resetCallVisuals();}renderAll();}
+const seenInfo={};
+function install(p,k){
+  if(S.busy)return false;
+  if(!k){k=TW.find(x=>canInstall(x,p));
+    if(!k){if(TW.some(x=>!S.inst[x][p]))toast(t('need_'+p),3400);else toast(t('already',{p:t(p)}));sfx('nope');return false;}}
+  if(S.inst[k][p]){toast(t('noPiece',{p:t(p)}));sfx('nope');return false;}
+  if(!depsOk(k,p)){toast(t('need_'+p),3400);sfx('nope');return false;}
+  S.inst[k][p]=true;const isCable=!!DEPS[p];sfx(isCable?'cable':'install');
+  const sl=$(`#s-${k}-${p}`),cls=isCable?'cablepop':'pop';sl.classList.remove('pop','cablepop');void sl.getBBox();sl.classList.add(cls);
+  if(!seenInfo[p]){seenInfo[p]=1;toast(t('info_'+p),3600);}
+  if(towerDone(k))setTimeout(()=>sfx('star',1),300);
+  changed();return true;
+}
+function dropZones(p){const out=[];TW.forEach(k=>{if(!canInstall(k,p))return;const el=$(`#s-${k}-${p}`),g=el&&el.querySelector('.ghost-g');if(!g)return;
+  const r=g.getBoundingClientRect();if(!r.width&&!r.height)return;const pad=Math.max(14,Math.min(r.width,r.height)*.35);
+  out.push({k,el,l:r.left-pad,t:r.top-pad,r:r.right+pad,b:r.bottom+pad});});return out;}
+function showTargets(p,on){TW.forEach(k=>{const el=$(`#s-${k}-${p}`);if(el)el.classList.toggle('droptarget',on&&canInstall(k,p));});}
+function blockedMsg(p){return TW.some(x=>!S.inst[x][p])?t('need_'+p):t('already',{p:t(p)});}
+function tapHelp(btn,p){btn.classList.remove('wiggle');void btn.offsetWidth;btn.classList.add('wiggle');sfx('nope');
+  if(!dropZones(p).length){toast(blockedMsg(p),3400);return;}
+  toast(t('dragTo',{p:t(p),w:t('where_'+p)}),3400);showTargets(p,true);clearTimeout(tapHelp.tm);tapHelp.tm=setTimeout(()=>showTargets(p,false),2200);}
+function setupDrag(){
+  let st=null;const box=$('#pieces');
+  const finish=()=>{if(!st)return;if(st.ghost)st.ghost.remove();showTargets(st.p,false);st.zones.forEach(z=>z.el.classList.remove('dropover'));st=null;};
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('.piece');if(!b||b.classList.contains('done')||S.busy)return;
+    ac();st={p:b.dataset.p,btn:b,x:e.clientX,y:e.clientY,drag:false,ghost:null,id:e.pointerId,touch:e.pointerType!=='mouse',zones:[],over:null};try{b.setPointerCapture(e.pointerId);}catch(_){}});
+  box.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
+    if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){st.drag=true;const g=document.createElement('div');g.className='ghost-drag';g.innerHTML=PIECE_SVG[st.p];document.body.appendChild(g);st.ghost=g;
+      clearTimeout(tapHelp.tm);PARTS.forEach(q=>showTargets(q,false));st.zones=dropZones(st.p);showTargets(st.p,true);if(!st.zones.length)toast(blockedMsg(st.p),3400);}
+    if(st.drag){const gx=e.clientX,gy=e.clientY-(st.touch?44:0);st.ghost.style.left=gx+'px';st.ghost.style.top=gy+'px';
+      const over=st.zones.find(z=>gx>=z.l&&gx<=z.r&&gy>=z.t&&gy<=z.b)||null;
+      if(over!==st.over){if(st.over)st.over.el.classList.remove('dropover');if(over){over.el.classList.add('dropover');sfx('click');}st.over=over;}
+      st.ghost.classList.toggle('over',!!over);st.gx=gx;st.gy=gy;}});
+  box.addEventListener('pointerup',e=>{if(!st||e.pointerId!==st.id)return;const s=st;
+    if(!s.drag){finish();tapHelp(s.btn,s.p);return;}
+    const over=s.over,onTower=hitTower(s.gx,s.gy);finish();
+    if(over){install(s.p,over.k);return;}
+    sfx('nope');
+    if(!s.zones.length)toast(blockedMsg(s.p),3400);
+    else if(onTower){toast(t('wrongPlace',{p:t(s.p),w:t('where_'+s.p)}),3600);showTargets(s.p,true);clearTimeout(tapHelp.tm);tapHelp.tm=setTimeout(()=>showTargets(s.p,false),2000);}
+    else toast(t('dragTo',{p:t(s.p),w:t('where_'+s.p)}),3400);});
+  box.addEventListener('pointercancel',finish);
+  box.addEventListener('keydown',e=>{const b=e.target.closest('.piece');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!b.classList.contains('done'))install(b.dataset.p);}});
+}
+function hitTower(x,y){for(const k of TW){const r=$('#tw-'+k+' .hitbox').getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return k;}return null;}
+
+function resetCallVisuals(){stopCallAudio();hideCallCard(true);['#beam','#pkt','#failX'].forEach(s=>$(s)&&$(s).classList.add('hide'));const bm=$('#beam');if(bm){bm.classList.remove('done');bm.style.strokeDasharray='';bm.style.strokeDashoffset='';}
+  const bl=$('#balloons');if(bl){bl.classList.add('hide');bl.classList.remove('go');}}
+function beam(frac,dur){return new Promise(res=>{const bm=$('#beam'),pk=$('#pkt'),len=bm.getTotalLength();
+  bm.classList.remove('hide','done');pk.classList.remove('hide');bm.style.strokeDasharray=len;bm.style.strokeDashoffset=len;
+  const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=now=>{let k=reduce?1:Math.min(1,(now-t0)/dur);k=1-Math.pow(1-k,2);const l=len*frac*k;bm.style.strokeDashoffset=len-l;const pt=bm.getPointAtLength(l);pk.setAttribute('cx',pt.x);pk.setAttribute('cy',pt.y);
+    if(k<1)requestAnimationFrame(step);else res(pt);};requestAnimationFrame(step);});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function doCall(){
+  if(!S||S.busy||S.phase==='connected')return;ac();
+  const me=S;
+  S.busy=true;S.calls++;S.phase='calling';resetCallVisuals();renderAll();
+  const iss=issues();
+  callCard('dial',t('ccDial'));
+  await CALL.dial();if(S!==me)return;
+  callCard('ring',t('ccRing'));CALL.ring();
+  bubble('A',t('sayA'),2600);
+  const frac=iss.length?{towers:.27,carrier:.3,band:.55,bw:.78}[iss[0]]:1;
+  const pt=await beam(frac,2200);
+  CALL.stopRing();if(S!==me)return;
+  if(iss.length){
+    await wait(200);if(S!==me)return;
+    S.phase='dropped';S.lastIssue=iss[0];S.busy=false;
+    const fx=$('#failX');fx.setAttribute('transform',`translate(${pt.x} ${pt.y})`);fx.classList.remove('hide');$('#pkt').classList.add('hide');
+    callCard('fail',t('ccFail'));CALL.fail();
+    renderAll();flashCard(iss[0]);
+    bubble('A',t('sayFail'),3200);
+    setTimeout(()=>{if(S===me&&S.phase==='dropped')speak(t('sayFail'),'A');},2400);
+    hideCallCard(false,5200);
+  }else{
+    $('#pkt').classList.add('hide');$('#beam').classList.add('done');
+    CALL.pickup();callCard('conn',t('ccConn'));
+    S.phase='connected';renderAll();
+    const sb=S.video?t('sayBv'):t('sayB'),ra=S.video?t('replyAv'):t('replyA');
+    bubble('B',sb,6000);await speak(sb,'B');if(S!==me)return;
+    $('#bubB').classList.remove('show');
+    bubble('A',ra,5000);await speak(ra,'A');if(S!==me)return;
+    sfx('win');confetti();const bl=$('#balloons');bl.classList.remove('hide');void bl.getBBox();bl.classList.add('go');
+    await wait(1300);if(S!==me)return;
+    CALL.hangup();callCard('end',t('ccEnd'));hideCallCard(false,1800);
+    S.busy=false;renderAll();win();
+  }
+}
+function flashCard(k){const id={carrier:'#cardCarrier',band:'#cardBand',bw:'#cardBw'}[k];
+  if(k==='towers'){TW.forEach(x=>{if(!towerDone(x)){const h=$('#tw-'+x);h.classList.add('target');setTimeout(()=>h.classList.remove('target'),1800);}});return;}
+  const el=$(id);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  if(window.innerWidth<1020)el.scrollIntoView({behavior:'smooth',block:'center'});}
+
+/* ---------- modals ---------- */
+function openModal(html,onMount){const r=$('#modalRoot');r.innerHTML=`<div class="modal-back" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`;
+  const back=r.firstElementChild;back.addEventListener('click',e=>{if(e.target===back&&!back.dataset.lock)closeModal();});
+  if(onMount)onMount(back);const f=back.querySelector('.btn.primary,.btn,input');if(f)f.focus({preventScroll:true});}
+function closeModal(){$('#modalRoot').innerHTML='';}
+function chainHTML(k){
+  const st=p=>k?(S.inst[k][p]?'y':'n'):'';
+  const node=p=>`<div class="node ${st(p)}">${PIECE_SVG[p]}<b>${t(p)}</b></div>`;
+  const link=(p,c)=>`<div class="link ${c} ${st(p)}"><i></i>${t(p)}</div>`;
+  return `<div class="chain" dir="ltr">${node('antenna')}${link('jumper','j')}${node('rru')}${link('fiber','f')}${node('bbu')}</div>`;
+}
+function showIntro(){
+  const lv=S.lv;
+  const free=S.id==='free';
+  openModal(`<div class="rhero"><div class="big ${free?'free':''}">${free?IC.sparkle:`<small>${t('round')}</small><b>${S.id}</b>`}</div>
+     <div class="meta"><div class="eyebrow">${free?t('freePlay'):t('levelOf',{n:S.id,m:LEVELS.length})}</div><h2>${L(lv.title)}</h2>
+     ${free?'':`<div class="rdots">${LEVELS.map((_,i)=>`<i class="${P.stars[i+1]?'d':(i+1===S.id?'c':'')}"></i>`).join('')}</div>`}</div></div>
+   <p>${L(lv.story)}</p>
+   ${(S.id===1||S.id===2)?chainHTML():''}
+   <div class="goal">${IC.flag}<div><b>${t('goal')}</b><br>${L(lv.goal)}</div></div>
+   <p style="color:var(--ink-2);font-size:14px">${t('starsTip')}</p>
+   <div class="btns"><button class="btn" id="mAll">${t('allRounds')}</button><button class="btn primary" id="mStart">${t('start')}</button></div>`,
+   b=>{b.querySelector('#mStart').onclick=()=>{ac();sfx('click');closeModal();};b.querySelector('#mAll').onclick=()=>{sfx('click');showJourney();};});
+}
+function win(){
+  const stars=S.calls===1?3:S.calls===2?2:1;
+  if(S.id!=='free'){const prev=P.stars[S.id]||0;P.stars[S.id]=Math.max(prev,stars);saveP();renderHeader();}
+  const lv=S.lv,last=S.id===LEVELS.length,isFree=S.id==='free';
+  openModal(`<div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="currentColor" class="${i<stars?'got':''}">${STARP}</svg>`).join('')}</div>
+   <h2 style="text-align:center">${t('yay')}</h2>
+   ${lv.badge?`<div class="badge-row"><div class="medal">${IC.medal}</div><div><small style="color:var(--ink-2)">${t('newBadge')}</small><br><b style="font-size:19px">${L(lv.badge)}</b></div></div>`:''}
+   <div class="fact"><b>${t('didYouKnow')}</b>${L(lv.fact)}</div>
+   <div class="btns"><button class="btn" id="mReplay">${t('replay')}</button><button class="btn primary" id="mNext">${isFree?t('playFree'):(last?t('getCert'):t('next'))}</button></div>`,
+   b=>{b.dataset.lock=1;[0,1,2].forEach(i=>{if(i<stars)setTimeout(()=>sfx('star',i),250+i*250);});
+     b.querySelector('#mReplay').onclick=()=>{sfx('click');setupLevel(S.id,false);};
+     b.querySelector('#mNext').onclick=()=>{sfx('click');if(isFree)setupLevel('free');else if(last)showCertForm();else setupLevel(S.id+1);};});
+}
+function showCertForm(){
+  openModal(`<div class="lvl-art">${IC.medal}</div><h2>${t('cert')}</h2><p>${t('certSub')}</p>
+   <label for="nameIn" class="eyebrow">${t('yourName')}</label><input class="inp" id="nameIn" maxlength="28" value="${(P.name||'').replace(/"/g,'&quot;')}">
+   <div class="btns"><button class="btn primary" id="mCert">${t('showCert')}</button></div>`,
+   b=>{const go=()=>{P.name=b.querySelector('#nameIn').value.trim();saveP();showCert();};b.querySelector('#mCert').onclick=go;b.querySelector('#nameIn').onkeydown=e=>{if(e.key==='Enter')go();};});
+}
+function sealSVG(){return `<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#14896d"/><circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="50" cy="50" r="30" fill="#f2b51f"/><g transform="translate(38 32) scale(1)" fill="none" stroke="#3a2a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10 7.5 22M12 10l4.5 12M8.7 18.5h6.6M9.8 15.5h4.4"/><circle cx="12" cy="8" r="1.6"/><path d="M8.4 4.6a5 5 0 0 0 0 6.8M15.6 4.6a5 5 0 0 1 0 6.8"/></g>${[0,1,2,3,4].map(i=>{const a=(-90+(i-2)*22)*Math.PI/180;return `<path transform="translate(${(50+Math.cos(a)*43).toFixed(1)} ${(50+Math.sin(a)*43).toFixed(1)}) scale(.28)" d="M0 -9l2.6 5.4 6 .8-4.4 4.2 1.1 5.9L0 13.6l-5.3 2.7 1.1-5.9-4.4-4.2 6-.8z" fill="#ffd95e"/>`}).join('')}</svg>`;}
+function showCert(){
+  const d=new Date().toLocaleDateString(P.lang==='ar'?'ar-LY':'en-GB',{year:'numeric',month:'long',day:'numeric'});
+  const nm=(P.name||'★').replace(/[<>&]/g,'');
+  const tot=LEVELS.reduce((a,_,i)=>a+(P.stars[i+1]||0),0),max=LEVELS.length*3;
+  const g=tot>=max-2?'g3':tot>=Math.round(max*.66)?'g2':'g1';
+  openModal(`<div class="pcert">
+     ${sealSVG()}
+     <div class="proj">Little Signal · ${t('project')}</div>
+     <h2>${t('cert')}</h2>
+     <p style="color:var(--ink-2)">${t('awarded')}</p>
+     <div class="who">${nm}</div>
+     <p class="body">${t('certDone')}</p>
+     <span class="grade">${IC.star}${t('grade')}: ${t(g)}</span>
+     <div class="cgrid">${LEVELS.map((lv,i)=>`<div class="cg"><small>${t('round')} ${i+1}</small><b>${L(lv.short)}</b>${miniStars(P.stars[i+1]||0)}</div>`).join('')}</div>
+     <div class="cfoot">
+       <div class="k"><span>${t('issued')}</span><b>${d}</b><span>${t('totalStars')}: <b style="font-size:inherit">${tot}/${max}</b></span></div>
+       <div class="seal-box"></div>
+       <div class="k" style="align-items:center"><span class="sig">Little Signal</span><span>${t('signer')}</span></div>
+     </div>
+   </div>
+   <div class="btns"><button class="btn" id="mMap">${t('levels')}</button><button class="btn primary" id="mFree">${t('playFree')}</button></div>`,
+   b=>{b.querySelector('.modal').classList.add('wide');confetti();sfx('win');b.querySelector('#mMap').onclick=showMap;b.querySelector('#mFree').onclick=()=>setupLevel('free');});
+}
+function nextRound(){for(let i=1;i<=LEVELS.length;i++)if(!P.stars[i])return i;return null;}
+function showJourney(){
+  const m=LEVELS.length,done=LEVELS.filter((_,i)=>P.stars[i+1]).length,nx=nextRound(),got=projectDone();
+  const cards=LEVELS.map((lv,i)=>{const n=i+1,s=P.stars[n]||0,ok=unlocked(n),cur=n===nx;
+    const tag=s?t('doneTag'):cur?t('nowTag'):ok?'':t('lockTag');
+    return `<button class="jc ${s?'done':''} ${cur?'cur':''}" data-l="${n}" ${ok?'':'disabled'}>
+      <span class="jt"><span class="n">${s?IC.check:n}</span><span class="rl">${t('round')} ${n}</span><span class="ji">${IC[lv.icon]||IC.tower}</span></span>
+      <b>${L(lv.title)}</b><p>${L(lv.goal)}</p>
+      <span class="jt">${miniStars(s)}${tag?`<span class="tag2" style="margin-inline-start:auto">${tag}</span>`:''}</span></button>`;}).join('');
+  const cert=`<button class="jc certc" data-l="cert"><span class="jt"><span class="n">${IC.medal}</span><span class="rl">${t('certNode')}</span></span><b>${t('cert')}</b><p>${got?t('certReady'):t('certCardSub')}</p></button>`;
+  const free=`<button class="jc freec" data-l="free" ${got?'':'disabled'}><span class="jt"><span class="n">${IC.sparkle}</span><span class="rl">${t('freePlay')}</span></span><b>${t('freePlay')}</b><p>${got?t('freeDesc'):t('freeLocked')}</p></button>`;
+  openModal(`<div class="jhead"><div class="lvl-art">${IC.map}</div><div><h2>${t('jTitle')}</h2><p>${t('jSub')}</p></div></div>
+   <div class="jprog" aria-hidden="true"><i style="width:${Math.max(4,done/m*100)}%"></i></div>
+   <small style="color:var(--ink-2);font-weight:700">${t('roundsDone',{n:done,m})}</small>
+   <div class="journey">${cards}${cert}${free}</div>
+   <div class="btns"><button class="btn primary" id="mGo">${nx?t('startRound',{n:nx}):t('showCert')}</button></div>`,
+   b=>{b.querySelector('.modal').classList.add('wide');
+     b.querySelectorAll('.jc').forEach(x=>x.onclick=()=>{sfx('click');const l=x.dataset.l;
+       if(l==='cert'){if(got)showCert();else toast(t('certLocked'),3600);return;}
+       setupLevel(l==='free'?'free':+l);});
+     b.querySelector('#mGo').onclick=()=>{sfx('click');if(nx)setupLevel(nx);else showCert();};});
+}
+const showMap=showJourney;
+function showHelp(){
+  openModal(`<h2>${t('howTitle')}</h2><ol class="steps"><li>${t('how1')}</li><li>${t('how2')}</li><li>${t('how3')}</li></ol>
+   <div class="eyebrow">${t('chainTitle')}</div>${chainHTML()}
+   <div class="eyebrow">${t('partsTitle')}</div>
+   <div class="glossary">${PARTS.map(p=>`<div class="gl">${PIECE_SVG[p]}<div><b>${t(p)}</b><small>${t('info_'+p)}</small></div></div>`).join('')}</div>
+   <div class="btns"><button class="btn primary" id="mClose">${t('close')}</button></div>`,b=>b.querySelector('#mClose').onclick=closeModal);
+}
+/* ---------- 3D tower viewer: a small canvas renderer, no libraries ---------- */
+const v3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const hexRgb=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
+const T3H=24,t3w=y=>2.2-1.4*y/T3H,CAB=[4.6,1.1,1.0],SECT=[Math.PI/6,Math.PI/6+2*Math.PI/3,Math.PI/6+4*Math.PI/3];
+function buildTower3D(){
+  const F=[],L=[],D=[],G=[],FIB=[],ANT=[];
+  const face=(pts,col,o={})=>{const n=v3.norm(v3.cross(v3.sub(pts[1],pts[0]),v3.sub(pts[2],pts[0])));
+    F.push({pts,n,c:pts.reduce((a,p)=>v3.add(a,v3.mul(p,1/pts.length)),[0,0,0]),col:hexRgb(col),part:o.part||null,cull:o.cull!==false,bias:o.bias||0,alpha:o.alpha??1,line:o.line!==false});};
+  const line=(a,b,w,col,o={})=>L.push({a,b,w,col,part:o.part||null,bias:o.bias||0,edge:!!o.edge});
+  const poly=(pts,w,col,o)=>{for(let i=0;i<pts.length-1;i++)line(pts[i],pts[i+1],w,col,o);};
+  const box=(c,sz,col,o={})=>{const a=o.rot||0,ca=Math.cos(a),sa=Math.sin(a),hx=sz[0]/2,hy=sz[1]/2,hz=sz[2]/2;
+    const P=(x,y,z)=>[c[0]+x*ca+z*sa,c[1]+y,c[2]-x*sa+z*ca];
+    const v=[P(-hx,-hy,-hz),P(hx,-hy,-hz),P(hx,hy,-hz),P(-hx,hy,-hz),P(-hx,-hy,hz),P(hx,-hy,hz),P(hx,hy,hz),P(-hx,hy,hz)];
+    face([v[4],v[5],v[6],v[7]],o.front||col,o);face([v[1],v[0],v[3],v[2]],col,o);face([v[5],v[1],v[2],v[6]],col,o);
+    face([v[0],v[4],v[7],v[3]],col,o);face([v[7],v[6],v[2],v[3]],o.top||col,o);face([v[0],v[1],v[5],v[4]],col,o);};
+  const gq=(pts,col,alpha=1)=>G.push({pts,col:hexRgb(col),alpha});
+  const circ=(cx,cz,r,y=.02)=>Array.from({length:18},(_,i)=>[cx+Math.cos(i/18*Math.PI*2)*r,y,cz+Math.sin(i/18*Math.PI*2)*r]);
+  /* ground, gravel pad, shadows */
+  gq([[-260,0,-260],[260,0,-260],[260,0,260],[-260,0,260]],'#8cc66f');
+  gq([[-5.5,.01,-5],[7.5,.01,-5],[7.5,.01,6],[-5.5,.01,6]],'#d6d9d0');
+  gq([[-2.9,.015,-2.9],[2.9,.015,-2.9],[2.9,.015,2.9],[-2.9,.015,2.9]],'#c2c6bd');
+  gq(circ(.9,-.6,3.1),'#2a3a33',.16);gq([[3.7,.02,.4],[5.9,.02,.4],[5.9,.02,1.7],[3.7,.02,1.7]],'#2a3a33',.18);
+  /* lattice tower: 4 legs, X-bracing, horizontals */
+  const cor=(i,y)=>{const w=t3w(y);return [[-w,y,-w],[w,y,-w],[w,y,w],[-w,y,w]][i];};
+  for(let j=0;j<8;j++){const y0=j*3,y1=y0+3;for(let i=0;i<4;i++){const i2=(i+1)%4;
+    line(cor(i,y0),cor(i,y1),.26,'#76838b');line(cor(i,y0),cor(i2,y1),.08,'#9aa6ae');line(cor(i2,y0),cor(i,y1),.08,'#9aa6ae');line(cor(i,y1),cor(i2,y1),.1,'#83909a');}}
+  for(let i=0;i<4;i++){const c=cor(i,0);box([c[0],.22,c[2]],[.75,.44,.75],'#b9bcb5');}
+  /* climbing ladder on the front face */
+  for(let y=.5;y<T3H-.5;y+=3){const y2=Math.min(y+3,T3H-.3);[-.25,.25].forEach(x=>line([x,y,t3w(y)+.18],[x,y2,t3w(y2)+.18],.05,'#a7b1b8'));}
+  for(let y=.8;y<T3H-.5;y+=.6)line([-.25,y,t3w(y)+.18],[.25,y,t3w(y)+.18],.035,'#a7b1b8');
+  /* platform with handrail */
+  const PW=2.05,ty=T3H,tw=t3w(ty),ring=[[-PW,-PW],[PW,-PW],[PW,PW],[-PW,PW]],inn=[[-tw,-tw],[tw,-tw],[tw,tw],[-tw,tw]];
+  for(let i=0;i<4;i++){const i2=(i+1)%4,a=ring[i],b=ring[i2];
+    face([[a[0],ty,a[1]],[b[0],ty,b[1]],[inn[i2][0],ty,inn[i2][1]],[inn[i][0],ty,inn[i][1]]],'#6f7c84',{cull:false});
+    face([[a[0],ty-.18,a[1]],[b[0],ty-.18,b[1]],[b[0],ty,b[1]],[a[0],ty,a[1]]],'#7f8c94',{cull:false});
+    line(cor(i,ty-1.8),[a[0],ty-.1,a[1]],.1,'#83909a');
+    [ty+.55,ty+1.1].forEach(h=>line([a[0],h,a[1]],[b[0],h,b[1]],.06,'#8c979e'));
+    [0,.5].forEach(tt=>{const x=a[0]+(b[0]-a[0])*tt,z=a[1]+(b[1]-a[1])*tt;line([x,ty,z],[x,ty+1.1,z],.06,'#8c979e');});}
+  /* mast, aviation light, lightning rod */
+  line([0,ty,0],[0,ty+7.3,0],.14,'#8995a0');line([0,ty+7.3,0],[0,ty+8.6,0],.05,'#6d7880');
+  D.push({p:[0,ty+7.55,0],r:.3,col:'#ef4b3f',blink:1.4});
+  /* three sectors: antenna, RRU behind it, jumpers, fiber down the ladder */
+  SECT.forEach((a,si)=>{
+    const dir=[Math.sin(a),0,Math.cos(a)],rt=[Math.cos(a),0,-Math.sin(a)],P=[1.95*dir[0],0,1.95*dir[2]];
+    line([P[0],ty-2.7,P[2]],[P[0],ty+4.7,P[2]],.12,'#8995a0');
+    line([dir[0]*t3w(ty-2.2),ty-2.2,dir[2]*t3w(ty-2.2)],[P[0],ty-2.2,P[2]],.09,'#8995a0');
+    const ac=[P[0]+dir[0]*.32,ty+2.65,P[2]+dir[2]*.32];
+    box(ac,[.74,3.3,.28],'#d4dbe0',{rot:a,front:'#f5f8f9',top:'#c4ccd2',part:'antenna'});
+    [ty+1.6,ty+3.7].forEach(h=>line([P[0],h,P[2]],[ac[0]-dir[0]*.14,h,ac[2]-dir[2]*.14],.07,'#6d7880',{part:'antenna'}));
+    const rc=[P[0]+dir[0]*.34,ty-1.75,P[2]+dir[2]*.34];
+    box(rc,[.62,.98,.4],'#8a979f',{rot:a,front:'#a6b1b8',top:'#7a868e',part:'rru'});
+    [-.2,-.1,0,.1,.2].forEach(f=>{const b=v3.add(rc,v3.add(v3.mul(rt,f),v3.mul(dir,.21)));line([b[0],rc[1]-.4,b[2]],[b[0],rc[1]+.4,b[2]],.025,'#56636b',{part:'rru',bias:-.05});});
+    let jmid=null;
+    [-1,1].forEach(sd=>{const s0=v3.add(v3.add(rc,v3.mul(rt,.14*sd)),[0,.49,0]),e0=v3.add(v3.add(ac,v3.mul(rt,.17*sd)),[0,-1.65,0]);
+      const c1=v3.add(s0,v3.add(v3.mul(dir,.6),[0,.5,0])),c2=v3.add(e0,v3.add(v3.mul(dir,.6),[0,-.6,0])),pts=[];
+      for(let i=0;i<=8;i++){const tq=i/8,u=1-tq;pts.push([0,1,2].map(q=>u*u*u*s0[q]+3*u*u*tq*c1[q]+3*u*tq*tq*c2[q]+tq*tq*tq*e0[q]));}
+      poly(pts,.08,'#1c2227',{part:'jumper'});if(sd===1)jmid=pts[4];});
+    const lx=-.16+si*.16,lz=y=>t3w(y)+.3,fz=CAB[2]+(si-1)*.16;
+    const fp=[v3.add(rc,[0,-.49,0]),[rc[0],ty-2.95,rc[2]],[lx,ty-3.3,lz(ty-3.3)]];
+    for(let y=ty-6;y>1;y-=3)fp.push([lx,y,lz(y)]);
+    fp.push([lx,1,lz(1)],[lx,.25,lz(0)+.45],[CAB[0]-.7,.25,fz],[CAB[0]-.7,.6,fz]);
+    FIB.push(fp);ANT.push({ac,rc,dir,rt,jmid});
+  });
+  FIB.forEach(fp=>{poly(fp,.13,'#a77c0e',{part:'fiber',bias:.02,edge:true});poly(fp,.075,'#f5c32c',{part:'fiber'});});
+  /* outdoor cabinet, door open, BBU inside */
+  const [cx,,cz]=CAB,fz=cz+.45;
+  box([cx,.08,cz],[1.6,.16,1.1],'#9aa3a9');
+  box(CAB,[1.4,2.2,.9],'#e4e9ec',{front:'#27313a',top:'#cfd6da'});
+  box([cx,2.27,cz],[1.62,.14,1.1],'#b7c0c6');
+  for(let i=0;i<5;i++)line([cx+.71,1.75-i*.13,cz-.28],[cx+.71,1.75-i*.13,cz+.28],.04,'#9aa3a9',{bias:-.05});
+  [-.6,.6].forEach(x=>line([cx+x,.2,fz+.01],[cx+x,2.02,fz+.01],.05,'#4a555e',{bias:-.3}));
+  box([cx,1.62,fz+.07],[1.12,.34,.14],'#5f6c75',{front:'#4f5b63',part:'bbu',bias:-.7});
+  [-.47,-.39].forEach(x=>D.push({p:[cx+x,1.68,fz+.15],r:.035,col:'#3fe08f',part:'bbu',blink:.9,bias:-.9}));
+  D.push({p:[cx-.47,1.56,fz+.15],r:.035,col:'#f2b51f',part:'bbu',bias:-.9});
+  [-.05,.12,.29].forEach(x=>D.push({p:[cx+x,1.58,fz+.15],r:.045,col:'#f5c32c',part:'bbu',bias:-.9}));
+  box([cx,1.12,fz+.06],[1.12,.3,.12],'#56626b',{front:'#4b5760',bias:-.6});
+  box([cx-.28,.5,fz+.06],[.5,.44,.12],'#3a454e',{bias:-.6});box([cx+.28,.5,fz+.06],[.5,.44,.12],'#3a454e',{bias:-.6});
+  const hx=cx+.7,th=65*Math.PI/180,dx=[Math.cos(th),0,Math.sin(th)],far=v3.add([hx,0,fz],v3.mul(dx,1.4));
+  face([[hx,.08,fz],[far[0],.08,far[2]],[far[0],2.14,far[2]],[hx,2.14,fz]],'#dde3e6',{cull:false});
+  const nd=[dx[2],0,-dx[0]],tc=v3.add([hx,1.4,fz],v3.mul(dx,.7));
+  [1,-1].forEach(sg=>{const o=v3.mul(nd,.015*sg);face([v3.add(v3.add(tc,o),[-.16*dx[0],-.14,-.16*dx[2]]),v3.add(v3.add(tc,o),[.16*dx[0],-.14,.16*dx[2]]),v3.add(v3.add(tc,o),[0,.16,0])],'#f2c31f',{cull:false,bias:-.03});});
+  /* perimeter fence */
+  const fc=[[-5.5,-5],[7.5,-5],[7.5,6],[-5.5,6]];
+  for(let i=0;i<4;i++){const a=fc[i],b=fc[(i+1)%4],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.6);
+    for(let q=0;q<n;q++){const p0=[a[0]+(b[0]-a[0])*q/n,a[1]+(b[1]-a[1])*q/n],p1=[a[0]+(b[0]-a[0])*(q+1)/n,a[1]+(b[1]-a[1])*(q+1)/n];
+      face([[p0[0],.05,p0[1]],[p1[0],.05,p1[1]],[p1[0],1.9,p1[1]],[p0[0],1.9,p0[1]]],'#8c99a1',{cull:false,alpha:.15});
+      line([p0[0],0,p0[1]],[p0[0],2.0,p0[1]],.08,'#7d8990');line([p0[0],1.95,p0[1]],[p1[0],1.95,p1[1]],.05,'#7d8990');line([p0[0],.1,p0[1]],[p1[0],.1,p1[1]],.04,'#7d8990');}}
+  return {F,L,D,G,FIB,ANT,cab:[cx,1.62,fz+.15]};
+}
+const TVIEWS={full:{tx:1.2,ty:14.5,tz:.5,dist:40,pitch:.12},top:{tx:0,ty:25.3,tz:0,dist:13,pitch:.3},cab:{tx:3.8,ty:1.3,tz:1.3,dist:8.5,pitch:.34}};
+function TowerView(canvas,k,onPick){
+  const M=buildTower3D(),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cam={yaw:.55,...TVIEWS.full},goal={...cam};
+  let W=1,H=1,dpr=1,auto=!reduce,names=true,last=performance.now(),pauseUntil=0,labels=[],view='full';
+  const LGT=v3.norm([.45,.8,.4]),NEAR=.3;
+  const resize=()=>{const r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);};
+  const ghostOf=p=>p&&!S.inst[k][p];
+  function draw(now){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const T=[cam.tx,cam.ty,cam.tz],cp=Math.cos(cam.pitch),C=[T[0]+cam.dist*cp*Math.sin(cam.yaw),T[1]+cam.dist*Math.sin(cam.pitch),T[2]+cam.dist*cp*Math.cos(cam.yaw)];
+    const Fw=v3.norm(v3.sub(T,C)),R=v3.norm(v3.cross(Fw,[0,1,0])),U=v3.cross(R,Fw);
+    const foc=H*.98,cx=W/2,cy=H/2;
+    const toCam=p=>{const d=v3.sub(p,C);return [v3.dot(d,R),v3.dot(d,U),v3.dot(d,Fw)];};
+    const pj=c=>[cx+c[0]*foc/c[2],cy-c[1]*foc/c[2]];
+    const clip=cs=>{const out=[];for(let i=0;i<cs.length;i++){const a=cs[i],b=cs[(i+1)%cs.length],ai=a[2]>=NEAR,bi=b[2]>=NEAR;if(ai)out.push(a);if(ai!==bi){const tq=(NEAR-a[2])/(b[2]-a[2]);out.push(v3.lerp(a,b,tq));}}return out;};
+    /* sky, sun, clouds, distant hills */
+    const sg=ctx.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#5bb8e8');sg.addColorStop(.75,'#bfe6f7');sg.addColorStop(1,'#e6f6fb');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+    const sky=(dirw)=>{const c=toCam(v3.add(C,v3.mul(v3.norm(dirw),900)));return c[2]>NEAR?pj(c):null;};
+    const sp=sky([.55,.42,-.7]);if(sp){const gl=ctx.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],70);gl.addColorStop(0,'rgba(255,246,194,.95)');gl.addColorStop(1,'rgba(255,246,194,0)');ctx.fillStyle=gl;ctx.fillRect(sp[0]-70,sp[1]-70,140,140);ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.arc(sp[0],sp[1],24,0,7);ctx.fill();ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(sp[0],sp[1],17,0,7);ctx.fill();}
+    ctx.fillStyle='rgba(255,255,255,.93)';
+    [[-.7,.22,-.6,1],[.2,.3,-.95,.8],[.9,.18,.35,1.1],[-.4,.26,.9,.9],[.95,.33,-.3,.7]].forEach(([x,y,z,sc],i)=>{const q=sky([x+Math.sin(now/40000+i)*.05,y,z]);if(!q)return;const s2=sc*foc/22;
+      ctx.beginPath();ctx.ellipse(q[0],q[1],s2*2.2,s2*.7,0,0,7);ctx.arc(q[0]-s2*.8,q[1]-s2*.3,s2*.75,0,7);ctx.arc(q[0]+s2*.3,q[1]-s2*.6,s2,0,7);ctx.arc(q[0]+s2*1.2,q[1]-s2*.15,s2*.6,0,7);ctx.fill();});
+    const fh=v3.norm([Fw[0],0,Fw[2]]),hc=toCam([C[0]+fh[0]*3000,0,C[2]+fh[2]*3000]),hy=pj(hc)[1];
+    const band=(amp,col,ph)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8){const az=Math.atan2(fh[0]*foc+R[0]*(x-cx),fh[2]*foc+R[2]*(x-cx));ctx.lineTo(x,hy-amp*(.55+.3*Math.sin(az*3+ph)+.15*Math.sin(az*8+ph*2)));}ctx.lineTo(W,H);ctx.closePath();ctx.fill();};
+    band(foc*.07,'#b6cad6',0);
+    /* the sea and the seafront town, like the street outside */
+    ctx.fillStyle='#4fa9d6';ctx.fillRect(0,hy-foc*.012,W,foc*.03);
+    [[2.5,.05,.07],[2.62,.035,.1],[2.72,.06,.05],[2.85,.03,.08],[2.95,.05,.06],[3.08,.04,.09],[3.2,.055,.05],[3.32,.035,.07],[-2.9,.04,.06],[-2.78,.05,.09]].forEach(([az,w,h],i)=>{
+      const q=toCam([C[0]+Math.sin(az)*3000,0,C[2]+Math.cos(az)*3000]);if(q[2]<NEAR)return;const x=pj(q)[0],bw=w*foc*.5,bh=h*foc*.5;if(x<-bw||x>W+bw)return;
+      ctx.fillStyle=i===3?'#f1ede4':'#e9eef0';ctx.fillRect(x-bw/2,hy-bh,bw,bh);ctx.fillStyle='#9fc4d6';
+      for(let wy=hy-bh+bh*.15;wy<hy-bh*.15;wy+=bh*.2)for(let wx=x-bw/2+bw*.18;wx<x+bw/2-bw*.15;wx+=bw*.28)ctx.fillRect(wx,wy,bw*.12,bh*.09);});
+    band(foc*.03,'#a3cf8c',1.7);
+    /* ground layer */
+    M.G.forEach(g=>{const ps=clip(g.pts.map(toCam));if(ps.length<3)return;ctx.globalAlpha=g.alpha;ctx.fillStyle=`rgb(${g.col})`;ctx.beginPath();ps.map(pj).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();});
+    ctx.globalAlpha=1;
+    /* collect primitives */
+    const prim=[];
+    M.F.forEach(f=>{const gh=ghostOf(f.part);if(f.cull&&!gh&&v3.dot(f.n,v3.sub(C,f.c))<=0)return;if(gh&&f.cull&&v3.dot(f.n,v3.sub(C,f.c))<=0)return;
+      const cs=f.pts.map(toCam),d=cs.reduce((a,c)=>a+c[2],0)/cs.length+f.bias,ps=clip(cs);if(ps.length<3)return;prim.push({t:0,d,ps:ps.map(pj),f,gh});});
+    const addLine=(a,b,w,col,o)=>{let ca=toCam(a),cb=toCam(b);if(ca[2]<NEAR&&cb[2]<NEAR)return;if(ca[2]<NEAR)ca=v3.lerp(ca,cb,(NEAR-ca[2])/(cb[2]-ca[2]));else if(cb[2]<NEAR)cb=v3.lerp(cb,ca,(NEAR-cb[2])/(ca[2]-cb[2]));
+      const z=(ca[2]+cb[2])/2;prim.push({t:1,d:z+(o.bias||0),a:pj(ca),b:pj(cb),lw:Math.max(.7,w*foc/z),col,gh:o.gh,alpha:o.alpha??1});};
+    M.L.forEach(l=>{const gh=ghostOf(l.part);if(gh&&l.edge)return;addLine(l.a,l.b,l.w,l.col,{bias:l.bias,gh});});
+    const addDot=(p,r,col,o={})=>{const c=toCam(p);if(c[2]<NEAR)return;const q=pj(c);prim.push({t:2,d:c[2]+(o.bias||0),p:q,r:Math.max(1.3,r*foc/c[2]),col,alpha:o.alpha??1,glow:o.glow});};
+    M.D.forEach(dd=>{if(ghostOf(dd.part))return;const al=dd.blink?(Math.sin(now/1000*Math.PI*2/dd.blink)>0?1:.25):1;addDot(dd.p,dd.r,dd.col,{bias:dd.bias,alpha:al,glow:dd.blink&&dd.r>.2});});
+    /* live signal: light running in the fiber, radio waves leaving the antennas */
+    if(towerDone(k)&&S.carrier){
+      M.FIB.forEach((fp,fi)=>{const seg=[];let tot=0;for(let i=0;i<fp.length-1;i++){const l=Math.hypot(...v3.sub(fp[i+1],fp[i]));seg.push(l);tot+=l;}
+        for(let q=0;q<5;q++){let s2=((now/1000*7)+q*tot/5+fi*1.3)%tot;let i=0;while(i<seg.length-1&&s2>seg[i]){s2-=seg[i];i++;}addDot(v3.lerp(fp[i],fp[i+1],Math.min(1,s2/seg[i])),.1,'#ffffff',{bias:-.05,glow:true});}});
+      M.ANT.forEach(A=>{for(let q=0;q<3;q++){const ph=((now/1000*.7)+q/3)%1,rad=.9+ph*5,al=(1-ph)*.8;let prev=null;
+        for(let s2=-4;s2<=4;s2++){const an=s2/4*.55,p=v3.add(A.ac,v3.add(v3.mul(A.dir,rad*Math.cos(an)),[0,rad*Math.sin(an),0]));if(prev)addLine(prev,p,.12,'#14896d',{alpha:al});prev=p;}}});
+    }
+    prim.sort((a,b)=>b.d-a.d);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    for(const q of prim){
+      if(q.t===0){const f=q.f;ctx.beginPath();q.ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+        if(q.gh){ctx.globalAlpha=1;ctx.fillStyle='rgba(242,160,60,.16)';ctx.fill();ctx.setLineDash([5,4]);ctx.strokeStyle='#d27c14';ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);continue;}
+        let n=f.n;if(!f.cull&&v3.dot(n,v3.sub(C,f.c))<0)n=v3.mul(n,-1);
+        const sh=.6+.4*Math.max(0,v3.dot(n,LGT)),c=f.col.map(v=>Math.min(255,v*sh)|0);
+        ctx.globalAlpha=f.alpha;ctx.fillStyle=`rgb(${c})`;ctx.fill();
+        if(f.line&&f.alpha>.9){ctx.strokeStyle=`rgba(${c.map(v=>v*.62|0)},.9)`;ctx.lineWidth=.7;ctx.stroke();}else if(f.alpha<1){ctx.globalAlpha=.35;ctx.strokeStyle='#7d8990';ctx.lineWidth=.7;ctx.stroke();}
+        ctx.globalAlpha=1;}
+      else if(q.t===1){ctx.beginPath();ctx.moveTo(q.a[0],q.a[1]);ctx.lineTo(q.b[0],q.b[1]);
+        if(q.gh){ctx.setLineDash([5,4]);ctx.strokeStyle='#d27c14';ctx.lineWidth=Math.max(1.4,q.lw*.7);ctx.globalAlpha=.9;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;continue;}
+        ctx.globalAlpha=q.alpha;ctx.strokeStyle=q.col;ctx.lineWidth=q.lw;ctx.stroke();ctx.globalAlpha=1;}
+      else{if(q.glow){ctx.globalAlpha=.35*q.alpha;ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.p[0],q.p[1],q.r*2.4,0,7);ctx.fill();}
+        ctx.globalAlpha=q.alpha;ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.p[0],q.p[1],q.r,0,7);ctx.fill();ctx.globalAlpha=1;}
+    }
+    /* name tags attached to the tower */
+    labels=[];if(!names)return;
+    const camH=v3.norm([C[0],0,C[2]]);let best=M.ANT[0];M.ANT.forEach(A=>{if(v3.dot(A.dir,camH)>v3.dot(best.dir,camH))best=A;});
+    const anchors=[['antenna',v3.add(best.ac,[0,1.7,0])],['rru',v3.add(best.rc,v3.mul(best.dir,.2))],['jumper',best.jmid],['fiber',[0,11,t3w(11)+.3]],['bbu',M.cab]];
+    ctx.font=`700 ${W<520?12:14}px "Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif`;ctx.textBaseline='middle';ctx.textAlign='center';ctx.direction=P.lang==='ar'?'rtl':'ltr';
+    const placed=[];
+    anchors.map(([part,w])=>{const c=toCam(w);return c[2]<NEAR?null:{part,p:pj(c)};}).filter(Boolean).filter(o=>o.p[0]>-20&&o.p[0]<W+20&&o.p[1]>-20&&o.p[1]<H+20).sort((a,b)=>a.p[1]-b.p[1]).forEach(o=>{
+      const miss=ghostOf(o.part),txt=t(o.part)+(miss?' · '+t('missing'):''),tw2=ctx.measureText(txt).width+18,th2=W<520?22:26,side=o.p[0]<cx?-1:1;
+      let x=o.p[0]+side*(36+tw2/2),y=Math.max(W<520?16:64,Math.min(H-(W<520?96:50),o.p[1]-24));x=Math.max(tw2/2+6,Math.min(W-tw2/2-56,x));
+      for(let g=0;g<8;g++){if(placed.some(r=>Math.abs(r.x-x)<(r.w+tw2)/2+4&&Math.abs(r.y-y)<th2+4))y+=th2+6;else break;}
+      placed.push({x,y,w:tw2,h:th2,part:o.part});
+      ctx.strokeStyle=miss?'#d27c14':'#15322a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(o.p[0],o.p[1]);ctx.lineTo(x-side*tw2/2,y);ctx.stroke();
+      ctx.fillStyle=miss?'#d27c14':'#15322a';ctx.beginPath();ctx.arc(o.p[0],o.p[1],3.5,0,7);ctx.fill();
+      ctx.fillStyle=miss?'#fff0d4':'rgba(255,255,255,.95)';ctx.strokeStyle=miss?'#d27c14':'#14896d';ctx.lineWidth=2;
+      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw2/2,y-th2/2,tw2,th2,9);else ctx.rect(x-tw2/2,y-th2/2,tw2,th2);ctx.fill();ctx.stroke();
+      ctx.fillStyle=miss?'#9a5a0c':'#15322a';ctx.fillText(txt,x,y+1);});
+    labels=placed;
+  }
+  function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(auto&&now>pauseUntil)goal.yaw+=dt*.25;
+    const kf=reduce?1:1-Math.pow(.002,dt);for(const key of ['yaw','pitch','dist','tx','ty','tz'])cam[key]+=(goal[key]-cam[key])*kf;
+    draw(now);requestAnimationFrame(frame);}
+  /* pointer: drag to turn, pinch or wheel to zoom, tap a name tag */
+  const ptr=new Map();let moved=0,pinch0=0;
+  const hold=()=>{pauseUntil=performance.now()+4000;};
+  canvas.addEventListener('pointerdown',e=>{try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;hold();
+    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);}});
+  canvas.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const pr=ptr.get(e.pointerId),dx=e.clientX-pr[0],dy=e.clientY-pr[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);hold();
+    if(ptr.size===1){goal.yaw-=dx*.009;cam.yaw-=dx*.009;goal.pitch=Math.max(.02,Math.min(1.25,goal.pitch+dy*.006));cam.pitch=goal.pitch;}
+    else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){goal.dist=Math.max(4,Math.min(75,goal.dist*pinch0/d));}pinch0=d;}});
+  const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;
+    if(moved<6&&ptr.size===0){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=labels.find(l=>Math.abs(l.x-x)<=l.w/2&&Math.abs(l.y-y)<=l.h/2);if(hit){sfx('click');onPick(hit.part);}}};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();hold();goal.dist=Math.max(4,Math.min(75,goal.dist*Math.exp(e.deltaY*.0012)));},{passive:false});
+  resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else addEventListener('resize',resize);
+  requestAnimationFrame(t0=>{last=t0;frame(t0);});
+  return {
+    setView(v){view=v;const tv=TVIEWS[v];Object.assign(goal,tv);if(v==='cab'){const base=.35;goal.yaw=base+Math.PI*2*Math.round((cam.yaw-base)/(Math.PI*2));}hold();},
+    turn(d){goal.yaw+=d;hold();},zoom(f){goal.dist=Math.max(4,Math.min(75,goal.dist*f));hold();},
+    toggleAuto(){auto=!auto;pauseUntil=0;return auto;},toggleNames(){names=!names;return names;},get auto(){return auto;},get names(){return names;}
+  };
+}
+function zoomTower(k){
+  const icR=sv('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>'),icL=sv('<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>'),
+    icPlay=sv('<path d="M5 12a7 7 0 1 0 2-5"/><path d="M5 4v3.5h3.5"/><path d="M10.5 9.5l4 2.5-4 2.5z" fill="currentColor"/>'),icTag=sv('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.3" fill="currentColor"/>');
+  openModal(`<div class="zhead"><div class="lvl-art">${IC.tower}</div><div style="min-width:0"><div class="eyebrow">${t('zTitle')}</div><h2>${t(k==='a'?'towerA':'towerB')}</h2></div><span class="zstat" id="zStat"></span></div>
+    <div class="tv"><canvas id="tvCanvas" aria-label="${t('zTitle')}"></canvas>
+      <div class="tvtabs">${['full','top','cab'].map(v=>`<button data-v="${v}" class="${v==='full'?'sel':''}">${t('v_'+v)}</button>`).join('')}</div>
+      <div class="tvctl"><button data-a="l" title="${t('rotL')}" aria-label="${t('rotL')}">${icL}</button><button data-a="r" title="${t('rotR')}" aria-label="${t('rotR')}">${icR}</button>
+        <button data-a="in" title="${t('zin')}" aria-label="${t('zin')}">+</button><button data-a="out" title="${t('zout')}" aria-label="${t('zout')}">−</button>
+        <button data-a="auto" title="${t('autoRot')}" aria-label="${t('autoRot')}">${icPlay}</button><button data-a="names" class="on" title="${t('namesT')}" aria-label="${t('namesT')}">${icTag}</button></div>
+      <div class="tvhint">${t('dragHint')}</div></div>
+    <div class="tvcap" id="tvCap"></div>
+    <div class="btns"><button class="btn primary" id="mClose">${t('close')}</button></div>`,
+  b=>{
+    b.querySelector('.modal').classList.add('zoomm');
+    const miss=PARTS.filter(p=>!S.inst[k][p]).length,zs=b.querySelector('#zStat');
+    zs.className='zstat '+(!miss&&S.carrier?'y':'n');zs.textContent=miss?t('towerMissing',{n:miss}):S.carrier?t('towerReady'):t('towerOff');
+    const cap=b.querySelector('#tvCap');
+    const showCap=part=>{if(!part){cap.className='tvcap';cap.innerHTML=`${IC.bulb}<p>${t('capHint')}</p>`;return;}
+      const m=!S.inst[k][part];cap.className='tvcap '+(m?'miss':'ok');
+      cap.innerHTML=`${PIECE_SVG[part]}<div><b>${t(part)} <span class="zst ${m?'miss':'ok'}">${m?t('missing'):t('installed')}</span></b><p>${t('info_'+part)}</p></div>`;};
+    showCap(null);
+    const tv=TowerView(b.querySelector('#tvCanvas'),k,showCap);
+    b.querySelector('.tvctl [data-a=auto]').classList.toggle('on',tv.auto);
+    b.querySelectorAll('.tvtabs button').forEach(x=>x.onclick=()=>{sfx('click');tv.setView(x.dataset.v);b.querySelectorAll('.tvtabs button').forEach(y=>y.classList.toggle('sel',y===x));});
+    b.querySelectorAll('.tvctl button').forEach(x=>x.onclick=()=>{sfx('click');const a=x.dataset.a;
+      if(a==='l')tv.turn(Math.PI/4);else if(a==='r')tv.turn(-Math.PI/4);else if(a==='in')tv.zoom(.78);else if(a==='out')tv.zoom(1.28);
+      else if(a==='auto')x.classList.toggle('on',tv.toggleAuto());else if(a==='names')x.classList.toggle('on',tv.toggleNames());});
+    b.querySelector('#mClose').onclick=closeModal;
+  });
+}
+function inspect(k){zoomTower(k);}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('#confetti'),cx=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const cols=['#14896d','#38c49c','#f2b51f','#e8574d','#2e7fd0','#f08a7a'];
+  const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  const t0=performance.now();
+  (function f(now){cx.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});
+    if(now-t0<2600)requestAnimationFrame(f);else cx.clearRect(0,0,W,H);})(t0);
+}
+
+/* ---------- wiring ---------- */
+function bind(){
+  document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pgAnt" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd5da"/></linearGradient><linearGradient id="pgRru" x1="0" x2="1"><stop offset="0" stop-color="#b9c2c9"/><stop offset="1" stop-color="#7a8790"/></linearGradient></defs></svg>');
+  $('#logoIc').innerHTML=IC.tower;$('#panelIc').innerHTML=IC.tower;$('#btnMap').innerHTML=IC.map;$('#btnHelp').innerHTML=IC.help;$('#btnRestart').innerHTML=IC.restart;
+  $('#btnCall').innerHTML=IC.phone;$('#zoomA').innerHTML=IC.zoom;$('#zoomB').innerHTML=IC.zoom;$('#okA').innerHTML=IC.check;$('#okB').innerHTML=IC.check;
+  $('#btnHint').insertAdjacentHTML('afterbegin',IC.bulb);
+  $('#btnCall').onclick=doCall;
+  $('#togCarrier').onclick=()=>{if(S.busy)return;S.carrier=!S.carrier;sfx(S.carrier?'on':'offs');changed();};
+  $('#b900').onclick=()=>{if(S.busy)return;S.towerBand=900;sfx('click');changed();};
+  $('#b1800').onclick=()=>{if(S.busy)return;S.towerBand=1800;sfx('click');changed();};
+  [1,2,3].forEach(i=>$('#w'+i).onclick=()=>{if(S.busy)return;S.lanes=i;sfx('click');changed();});
+  $('#btnHint').onclick=()=>{sfx('click');const i=issues();if(!i.length){toast(t('hint_none'));return;}toast(hintText(i[0]),4200);flashCard(i[0]);};
+  $('#btnMap').onclick=()=>{sfx('click');showMap();};
+  $('#btnHelp').onclick=()=>{sfx('click');showHelp();};
+  $('#btnRestart').onclick=()=>{sfx('click');setupLevel(S.id,false);};
+  $('#btnSound').onclick=()=>{P.sound=!P.sound;saveP();renderHeader();if(P.sound)sfx('click');};
+  $('#btnLang').onclick=()=>{P.lang=P.lang==='ar'?'en':'ar';saveP();applyLang();renderAll();if($('#modalRoot').innerHTML)closeModal();};
+  $('#zoomA').onclick=()=>{sfx('click');inspect('a');};$('#zoomB').onclick=()=>{sfx('click');inspect('b');};
+  TW.forEach(k=>$('#tw-'+k).addEventListener('click',()=>{if(S&&!S.busy){sfx('click');inspect(k);}}));
+  loadVoices();try{window.speechSynthesis&&speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.modal-back');if(b&&!b.dataset.lock)closeModal();}});
+  setupDrag();
+  setInterval(()=>{if(P.sound&&AC&&AC.state==='running'&&!document.hidden&&Math.random()<.55)sfx('chirp');},9000);
+}
+function firstOpen(){for(let i=1;i<=LEVELS.length;i++)if(!P.stars[i])return i;return 'free';}
+function start(data){
+  buildScene();bind();applyLang();
+  const lvl=data&&data.lvl&&(data.lvl==='free'||unlocked(data.lvl))?data.lvl:firstOpen();
+  setupLevel(lvl,false);
+  if(!(data&&data.lvl))showJourney();
+}
+window.claude?.hot?.snapshot?.(()=>({lvl:S?S.id:null}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+
+</body></html>

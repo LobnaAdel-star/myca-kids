@@ -8,7 +8,6 @@ import {
   validateAssignmentDraft,
   validateAssignmentFiles,
   type AssignmentFileRules,
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 } from './assignments.ts';
 import type { AssignmentSubmission } from './types';
 

@@ -4,7 +4,6 @@ import {
   availabilityVerdict,
   USERNAME_CHECK_PATH,
   USERNAME_PATTERN,
-  // @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 } from './usernameRules.ts';
 
 test('pattern accepts lowercase letters, digits and single inner separators', () => {

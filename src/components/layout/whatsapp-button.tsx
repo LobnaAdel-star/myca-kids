@@ -214,7 +214,8 @@ export function WhatsappButton({ number, revealOnScroll = false }: { number: str
   const bootcamp = pathname.startsWith(BOOTCAMP_PREFIX);
   // Bootcamp landings show the float from the first screen, like the static bootcamp pages.
   const gated = revealOnScroll && !bootcamp;
-  const [revealed, setRevealed] = useState(!gated);
+  const [scrolledPast, setScrolledPast] = useState(false);
+  const revealed = !gated || scrolledPast;
   // Set while an in-page WhatsApp button (the register card's own) is on screen,
   // so the float steps aside instead of covering it.
   const [yielded, setYielded] = useState(false);
@@ -224,10 +225,7 @@ export function WhatsappButton({ number, revealOnScroll = false }: { number: str
   useWhatsappSourceText();
 
   useEffect(() => {
-    if (!gated) {
-      setRevealed(true);
-      return;
-    }
+    if (!gated) return;
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -235,7 +233,7 @@ export function WhatsappButton({ number, revealOnScroll = false }: { number: str
       const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
       // One-way latch: once someone is 30% down the page the button stays, so it
       // never flickers in and out when they scroll back up.
-      if (progress >= REVEAL_AFTER) setRevealed(true);
+      if (progress >= REVEAL_AFTER) setScrolledPast(true);
     };
     const onScroll = () => {
       if (frame === 0) frame = requestAnimationFrame(measure);

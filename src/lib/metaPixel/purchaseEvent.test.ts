@@ -5,7 +5,6 @@ import {
   claimMetaPurchase,
   metaPurchaseEvent,
   underTabLock,
-  // @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 } from './purchaseEvent.ts';
 
 type Globals = { window?: unknown; document?: unknown; navigator?: unknown };
