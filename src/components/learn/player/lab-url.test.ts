@@ -1,35 +1,49 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
-import { isInteractiveLabUrl } from './lab-url.ts';
+import { labPath } from './lab-url.ts';
 
-const SITE = 'https://my-communication.com';
+const SITES = ['https://kids.my-communication.com', 'https://www.my-communication.com'] as const;
+const LAB = '/labs/little-signal.html';
 
-test('a relative lab path is a lab', () => {
-  assert.equal(isInteractiveLabUrl('/labs/little-signal.html', SITE), true);
-  assert.equal(isInteractiveLabUrl('labs/little-signal.html', SITE), true);
+test('a relative lab path stays on this site', () => {
+  assert.equal(labPath(LAB, SITES), LAB);
+  assert.equal(labPath('labs/little-signal.html', SITES), LAB);
 });
 
-test('the full lab URL on the site domain is a lab, with or without www', () => {
-  assert.equal(isInteractiveLabUrl('https://my-communication.com/labs/little-signal.html', SITE), true);
-  assert.equal(isInteractiveLabUrl('https://www.my-communication.com/labs/little-signal.html', SITE), true);
-  assert.equal(isInteractiveLabUrl('https://my-communication.com/labs/little-signal.html', 'https://www.my-communication.com'), true);
+test('a lab saved with either site address opens from this site', () => {
+  for (const origin of [
+    'https://kids.my-communication.com',
+    'https://my-communication.com',
+    'https://www.my-communication.com',
+    'http://my-communication.com',
+  ]) {
+    assert.equal(labPath(`${origin}${LAB}`, SITES), LAB, origin);
+  }
 });
 
-test('a lab on another host or a look-alike host is not a lab', () => {
-  assert.equal(isInteractiveLabUrl('https://evil.example/labs/little-signal.html', SITE), false);
-  assert.equal(isInteractiveLabUrl('https://my-communication.com.evil.example/labs/little-signal.html', SITE), false);
+test('the query and the hash survive', () => {
+  assert.equal(labPath(`https://my-communication.com${LAB}?level=2#start`, SITES), `${LAB}?level=2#start`);
 });
 
-test('paths that merely contain labs are not labs', () => {
-  assert.equal(isInteractiveLabUrl('/labsx/little-signal.html', SITE), false);
-  assert.equal(isInteractiveLabUrl('/other/labs/little-signal.html', SITE), false);
-  assert.equal(isInteractiveLabUrl('https://my-communication.com/videos/labs/x.mp4', SITE), false);
+test('a lab on another host or a look-alike host is refused', () => {
+  for (const url of [
+    `https://evil.example${LAB}`,
+    `//evil.example${LAB}`,
+    `https://my-communication.com.evil.example${LAB}`,
+    `https://career1.my-communication.com${LAB}`,
+  ]) {
+    assert.equal(labPath(url, SITES), null, url);
+  }
 });
 
-test('missing or non-web URLs are not labs', () => {
-  assert.equal(isInteractiveLabUrl(null, SITE), false);
-  assert.equal(isInteractiveLabUrl(undefined, SITE), false);
-  assert.equal(isInteractiveLabUrl('', SITE), false);
-  assert.equal(isInteractiveLabUrl('javascript:/labs/x', SITE), false);
+test('a path outside the labs folder is refused', () => {
+  for (const url of ['/labsx/a.html', '/other/labs/a.html', '/labs/../kids', 'https://my-communication.com/videos/labs/x.mp4']) {
+    assert.equal(labPath(url, SITES), null, url);
+  }
+});
+
+test('missing or non-web URLs are refused', () => {
+  for (const url of [null, undefined, '', 'javascript:/labs/x', 'data:text/html,/labs/x', 'http://']) {
+    assert.equal(labPath(url, SITES), null, String(url));
+  }
 });

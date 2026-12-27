@@ -73,6 +73,19 @@ export function forwardRequestHeaders(requestHeaders: Headers): Headers {
   return headers;
 }
 
+/**
+ * Content types a browser will run script from. A relayed body of one of these comes back from the
+ * API with no policy of its own, and the BFF is same-origin with the app, so it would run with the
+ * app's origin: it gets the strictest policy there is instead.
+ */
+const EXECUTABLE_CONTENT_TYPES = new Set(['image/svg+xml', 'text/html', 'application/xhtml+xml']);
+
+function isExecutableContentType(value: string | null): boolean {
+  if (!value) return false;
+  const bare = value.split(';')[0].trim().toLowerCase();
+  return EXECUTABLE_CONTENT_TYPES.has(bare);
+}
+
 export function relayResponseHeaders(upstreamHeaders: Headers): Headers {
   const encoding = upstreamHeaders.get('content-encoding')?.trim().toLowerCase();
   const encoded = !!encoding && encoding !== 'identity';
@@ -82,6 +95,12 @@ export function relayResponseHeaders(upstreamHeaders: Headers): Headers {
     if (name === 'content-length' && !encoded) headers.set(key, value);
     else if (!STRIP_RESPONSE_HEADERS.has(name)) headers.set(key, value);
   });
+
+  if (isExecutableContentType(headers.get('content-type'))) {
+    headers.set('content-security-policy', "sandbox; default-src 'none'");
+    headers.set('x-content-type-options', 'nosniff');
+  }
+
   return headers;
 }
 

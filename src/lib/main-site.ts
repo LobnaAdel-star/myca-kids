@@ -8,19 +8,22 @@ export const MAIN_SITE_PATHS = [
   '/common-questions',
   '/about-my-communication',
   '/certificates',
+  '/certificates/:certKey',
   '/certificates-authentication',
   '/profile/:path*',
   '/bootcamps/:path*',
   '/booklets/:path*',
   '/bundles/:path*',
   '/instructors/:path*',
+  '/verify',
 ];
 
+const MAIN_SITE_PATTERNS = MAIN_SITE_PATHS.map(
+  (source) => new RegExp(`^${source.replace('/:path*', '(?:/.*)?').replace(/:\w+/, '[^/]+')}$`),
+);
+
 export function isMainSitePath(pathname: string): boolean {
-  return MAIN_SITE_PATHS.some((source) => {
-    const base = source.replace('/:path*', '');
-    return pathname === base || (source !== base && pathname.startsWith(`${base}/`));
-  });
+  return MAIN_SITE_PATTERNS.some((pattern) => pattern.test(pathname));
 }
 
 export function mainSiteHref(href: string): string {

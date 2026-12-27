@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   clientIp,
   isPrivateAddress,
-  // @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 } from './client-ip.ts';
 
 // Anyone can send cf-connecting-ip, so it is only believed when the edge signed it with the shared

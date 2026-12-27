@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LandingPage } from '../cms/types';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { bootcampFacts, courseFacts, courseHeroImage, landingPathFor, nextStartDate, resolveLanding } from './resolve.ts';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { landingCopy } from './copy.ts';
 
 const page = (title: string, sections: LandingPage['sections']): LandingPage => ({

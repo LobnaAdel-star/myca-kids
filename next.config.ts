@@ -113,6 +113,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: IMMUTABLE_ASSET_CACHE }],
       },
       {
+        source: "/labs/:path*",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
+      {
         source: "/:icon(favicon.ico|apple-icon.png|icon-16.png|icon-32.png|icon-192.png|icon-512.png)",
         headers: [{ key: "Cache-Control", value: IMMUTABLE_ASSET_CACHE }],
       },

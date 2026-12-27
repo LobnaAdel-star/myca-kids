@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { pageNameFromTitle, whatsappSourceText, withWhatsappText } from './whatsappSource.ts';
 
 test('takes the page name before the site name or a subtitle', () => {

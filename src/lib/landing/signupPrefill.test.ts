@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { LEAD_SAVED_KEY, REGISTRATION_ACK_KEY, SIGNUP_PREFILL_KEY, TRACE_TTL_MS, clearRegistrationAck, clearRegistrationTraces, clearSignupPrefill, hasLeadSaved, markLeadSaved, readRegistrationAck, readSignupPrefill, writeRegistrationAck, writeSignupPrefill, type SessionStore } from './signupPrefill.ts';
 
 function memoryStore(): SessionStore & { data: Map<string, string> } {

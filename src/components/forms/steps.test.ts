@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { resolveDisplayMode, splitSteps, stepIndexOfField } from './steps.ts';
 
 const f = (id: string, type = 'text') =>

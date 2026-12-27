@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-// @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 import { beginPopupFreeJourney, insidePopupFreeJourney, isJourneyStep, POPUP_FREE_JOURNEY_KEY, POPUP_FREE_JOURNEY_TTL_MS, popupBlocked } from './journey.ts';
 
 function memoryStore() {

@@ -9,8 +9,19 @@ import {
   relayResponseHeaders,
   SMALL_RELAY_BODY_BYTES,
   upstreamPath,
-  // @ts-expect-error Node's type-strip runner requires the explicit TypeScript extension.
 } from './bff-relay.ts';
+
+test('a relayed svg or html body is sandboxed, a json one is left alone', () => {
+  const svg = relayResponseHeaders(new Headers({ 'content-type': 'image/svg+xml' }));
+  assert.equal(svg.get('content-security-policy'), "sandbox; default-src 'none'");
+  assert.equal(svg.get('x-content-type-options'), 'nosniff');
+
+  const html = relayResponseHeaders(new Headers({ 'content-type': 'text/html; charset=utf-8' }));
+  assert.equal(html.get('content-security-policy'), "sandbox; default-src 'none'");
+
+  const json = relayResponseHeaders(new Headers({ 'content-type': 'application/json' }));
+  assert.equal(json.get('content-security-policy'), null);
+});
 
 test('upstream path drops dot segments and re-encodes', () => {
   assert.equal(upstreamPath(['courses', '..', 'دورة', '.', '']), '/courses/%D8%AF%D9%88%D8%B1%D8%A9');

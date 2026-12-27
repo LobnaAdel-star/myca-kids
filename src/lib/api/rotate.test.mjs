@@ -1,22 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { registerTsResolver } from '../../../scripts/test-ts-resolver.mjs';
 
-function tsTarget(base) {
-  if (existsSync(`${base.pathname}.ts`)) return `${base.href}.ts`;
-  if (existsSync(`${base.pathname}/index.ts`)) return `${base.href}/index.ts`;
-  return base.href;
-}
-
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.(ts|mjs|js|json)$/.test(specifier)) {
-      return nextResolve(tsTarget(new URL(specifier, context.parentURL)), context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
+const hooks = registerTsResolver();
 const { rotateSession } = await import('./rotate.ts');
 hooks.deregister();
 

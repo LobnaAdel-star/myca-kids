@@ -1,7 +1,9 @@
 import { isApiError } from '@/lib/api';
 import type { ID, IsoDate, Lesson, PlayerItem, PlayerSection } from '@/lib/api';
 import { ACADEMY_LEARN_LABELS, type LearnLabels } from './labels';
-import { isInteractiveLabUrl } from './lab-url';
+import { MAIN_SITE_URL } from '@/lib/main-site';
+import { SITE_URL } from '@/lib/seo/canonical';
+import { labPath } from './lab-url';
 
 function sortedSections(sections: PlayerSection[]): PlayerSection[] {
   return [...sections]
@@ -197,8 +199,10 @@ export interface LessonMedia {
   notesHtml: string;
 }
 
+const LAB_SITES = [SITE_URL, MAIN_SITE_URL] as const;
+
 export function isInteractiveLab(media: LessonMedia): boolean {
-  return media.kind === 'iframe' && isInteractiveLabUrl(media.url);
+  return media.kind === 'iframe' && labPath(media.url, LAB_SITES) !== null;
 }
 
 export function resolveLessonMedia(lesson: Lesson): LessonMedia {
@@ -211,7 +215,8 @@ export function resolveLessonMedia(lesson: Lesson): LessonMedia {
   }
 
   if (lesson.contentType === 'iframe' && lesson.videoUrl) {
-    return { kind: 'iframe', url: lesson.videoUrl, notesHtml: notesWithoutVideo };
+    const url = labPath(lesson.videoUrl, LAB_SITES) ?? lesson.videoUrl;
+    return { kind: 'iframe', url, notesHtml: notesWithoutVideo };
   }
 
   const notesIntact = hasContent(body) ? body : '';

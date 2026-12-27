@@ -76,6 +76,8 @@ DB::transaction(function (): void {
         LessonAssignment::factory()->create(['lesson_id' => $task->id, 'instructions' => '<p>ارسم طريق الرسالة من هاتف إلى هاتف.</p>']);
     }
 
+    Lesson::factory()->create(['course_id' => $paid->id, 'section_id' => $paid->sections()->value('id'), 'title' => 'المختبر الصغير', 'order' => 4, 'lesson_type' => 'iframe', 'video_type' => null, 'video_url' => 'https://my-communication.com/labs/little-signal.html', 'duration' => null]);
+
     Enrol::query()->forceCreate(['user_id' => $student->id, 'course_id' => $paid->id]);
     Rating::query()->create(['rating' => 5, 'title' => 'رائعة', 'review' => 'أحبها ابني كثيرًا.', 'user_id' => $student->id, 'ratable_id' => $free->id, 'ratable_type' => 'course', 'is_approved' => true]);
 

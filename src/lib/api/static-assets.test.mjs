@@ -1,20 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { registerTsResolver } from '../../../scripts/test-ts-resolver.mjs';
 
-function tsTarget(base) {
-  if (existsSync(`${base.pathname}.ts`)) return `${base.href}.ts`;
-  if (existsSync(`${base.pathname}/index.ts`)) return `${base.href}/index.ts`;
-  return base.href;
-}
-
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.')) return nextResolve(tsTarget(new URL(specifier, context.parentURL)), context);
-    return nextResolve(specifier, context);
-  },
-});
+const hooks = registerTsResolver();
 const { getPathMatch } = await import('next/dist/shared/lib/router/utils/path-match.js');
 const { PRIVATE_PAGE_SOURCE, STATIC_ASSET_CACHE, STATIC_ASSET_SOURCE } = await import('./static-assets.ts');
 // next.config.ts reads __dirname, which a plain ESM import does not provide.
@@ -48,6 +36,11 @@ test('a file from public/ is served as cacheable and never as private', async ()
     assert.equal(isPrivatePage(pathname), false, `${pathname} must not take the private rule`);
     assert.equal((await configuredHeaders(pathname))['cache-control'], STATIC_ASSET_CACHE);
   }
+});
+
+test('only a lab may be framed, and only by this site', async () => {
+  assert.equal((await configuredHeaders('/labs/little-signal.html'))['x-frame-options'], 'SAMEORIGIN');
+  assert.equal((await configuredHeaders('/kids'))['x-frame-options'], 'DENY');
 });
 
 test('the content-hashed roots keep a year', async () => {

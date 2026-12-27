@@ -11,6 +11,7 @@ import {
 import { publicApiOrigin } from '@/lib/api/asset-url';
 import { isSessionRenderedRequest, PRIVATE_CDN_HEADERS, withVaryCookie } from '@/lib/api/cache-policy';
 import { rotateSession } from '@/lib/api/rotate';
+import { ownsItsOwnCsp } from '@/lib/http/cspOwnership';
 import { LOCALE_HEADER, localeFromPath } from '@/lib/i18n/locale';
 import { isMainSitePath } from '@/lib/main-site';
 
@@ -113,7 +114,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   request.headers.set(DEFER_LANDING_TRACKERS_HEADER, shouldDeferTrackers(pathname) ? '1' : '0');
 
   const response = NextResponse.next({ request: { headers: request.headers } });
-  response.headers.set('Content-Security-Policy', buildCsp(nonce));
+  if (!ownsItsOwnCsp(pathname)) response.headers.set('Content-Security-Policy', buildCsp(nonce));
 
   await refreshSession(request, response);
 
@@ -139,6 +140,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
 export const config = {
   matcher: [
-    '/((?!api/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.[\\w]+$).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|labs/little-signal\\.html|.*\\.(?:css|js|mjs|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|txt|xml|json|webmanifest|pdf|mp4|webm|mp3|m4a|wasm)$).*)',
   ],
 };
