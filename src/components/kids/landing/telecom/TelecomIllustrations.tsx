@@ -150,7 +150,7 @@ export function PhonesPairIllustration({ message }: { message: string }) {
       <span className="rounded-2xl bg-card px-4 py-1.5 text-sm font-bold text-foreground shadow-sm">
         {message}
       </span>
-      <div dir="ltr" className="relative flex w-full max-w-[340px] items-end justify-center gap-6 pt-2">
+      <div dir="ltr" className="relative flex w-full max-w-[340px] items-end justify-center gap-3 pt-2 sm:gap-6">
         <div className="relative flex flex-col items-center">
           <Image
             src={purplePhone.src}
@@ -158,9 +158,9 @@ export function PhonesPairIllustration({ message }: { message: string }) {
             width={purplePhone.width}
             height={purplePhone.height}
             sizes="110px"
-            className="relative z-10 h-28 w-auto -scale-x-100 rotate-6 object-contain"
+            className="relative z-10 h-24 w-auto -scale-x-100 rotate-6 object-contain sm:h-28"
           />
-          <div aria-hidden="true" className="-mt-4 h-6 w-28 rounded-full bg-[var(--mint-400)]" />
+          <div aria-hidden="true" className="-mt-3 h-6 w-24 rounded-full bg-[var(--mint-400)] sm:-mt-4 sm:w-28" />
         </div>
         <Image
           src={phoneBlue.src}
@@ -168,7 +168,7 @@ export function PhonesPairIllustration({ message }: { message: string }) {
           width={phoneBlue.width}
           height={phoneBlue.height}
           sizes="160px"
-          className="h-32 w-auto object-contain"
+          className="h-28 w-auto object-contain sm:h-32"
         />
       </div>
     </div>

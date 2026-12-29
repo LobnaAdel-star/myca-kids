@@ -161,7 +161,7 @@ export function StationTwo({ message, completed, onComplete }: StationTwoProps) 
           return (
             <div key={`${row.char}-${rowIndex}`} className="flex items-center justify-between gap-3">
               <span className="w-6 text-center text-sm font-extrabold text-white">{row.char}</span>
-              <div className="flex flex-1 items-center justify-between gap-1.5 sm:gap-2">
+              <div className="grid min-w-0 flex-1 grid-cols-8 items-center gap-1 sm:gap-2">
                 {row.bits.map((bit, bitIndex) => {
                   const activeGlow = bit && isRowLit;
                   return (
@@ -169,10 +169,10 @@ export function StationTwo({ message, completed, onComplete }: StationTwoProps) 
                       key={bitIndex}
                       className={
                         activeGlow
-                          ? 'size-5 rounded-full border-2 border-[var(--telecom-matrix-on)] bg-[var(--telecom-matrix-on)] shadow-[0_0_10px_var(--accent-500)] transition-all duration-200 sm:size-6'
+                          ? 'aspect-square w-full rounded-full border-2 border-[var(--telecom-matrix-on)] bg-[var(--telecom-matrix-on)] shadow-[0_0_10px_var(--accent-500)] transition-all duration-200'
                           : bit
-                            ? 'size-5 rounded-full border-2 border-[var(--accent-600)]/70 bg-transparent transition-all duration-200 sm:size-6'
-                            : 'size-5 rounded-full border border-[var(--telecom-matrix-off-border)] bg-transparent sm:size-6'
+                            ? 'aspect-square w-full rounded-full border-2 border-[var(--accent-600)]/70 bg-transparent transition-all duration-200'
+                            : 'aspect-square w-full rounded-full border border-[var(--telecom-matrix-off-border)] bg-transparent'
                       }
                     />
                   );
