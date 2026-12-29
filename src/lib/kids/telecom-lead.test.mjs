@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildTelecomFormSubmission,
+  FORM_MINIMUM_SUBMIT_SECONDS,
+  formTokenStartedAtMs,
+  MAX_SUBMIT_DELAY_MS,
   MYCA_FORMS_API_BASE_DEFAULT,
   MYCA_KIDS_FORM_ID_DEFAULT,
   mycaFormsConfigFromEnv,
   mycaFormsTarget,
   pushTelecomLeadToForm,
+  submitDelayMs,
   telecomLeadRequestSchema,
 } from './telecom-lead.ts';
 
@@ -18,6 +22,7 @@ const lead = telecomLeadRequestSchema.parse({
   childAge: 9,
   courseSlug: 'telecom-for-kids',
   courseTitle: 'هندسة الاتصالات المتكاملة للأطفال',
+  contactConsent: true,
 });
 
 function jsonResponse(body, status = 200) {
@@ -27,19 +32,44 @@ function jsonResponse(body, status = 200) {
   });
 }
 
-function formOk() {
-  return jsonResponse({ success: true, data: { form_token: 'token-abc' } });
+/** The backend's form token: base64(formId|issued|started|signature), times in seconds. */
+function formToken(startedSeconds, formId = 21) {
+  return Buffer.from(`${formId}|${startedSeconds}|${startedSeconds}|deadbeef`).toString('base64');
+}
+
+function formOk(token = formToken(1000)) {
+  return jsonResponse({ success: true, data: { form_token: token } });
+}
+
+const noWait = async () => {};
+
+function push(overrides = {}) {
+  return pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    sleep: noWait,
+    ...overrides,
+  });
 }
 
 test('telecomLeadRequestSchema validates a kids registration and rejects a bad age or email', () => {
   assert.equal(telecomLeadRequestSchema.safeParse({ ...lead }).success, true);
 
-  assert.equal(
-    telecomLeadRequestSchema.safeParse({ ...lead, childAge: 5 }).success,
-    false,
-  );
+  assert.equal(telecomLeadRequestSchema.safeParse({ ...lead, childAge: 5 }).success, false);
   assert.equal(
     telecomLeadRequestSchema.safeParse({ ...lead, email: 'not-an-email' }).success,
+    false,
+  );
+});
+
+test('telecomLeadRequestSchema takes consent from the request and rejects a missing or false one', () => {
+  assert.equal(telecomLeadRequestSchema.parse({ ...lead }).contactConsent, true);
+
+  const { contactConsent: _omitted, ...withoutConsent } = lead;
+  assert.equal(telecomLeadRequestSchema.safeParse(withoutConsent).success, false);
+  assert.equal(
+    telecomLeadRequestSchema.safeParse({ ...lead, contactConsent: false }).success,
     false,
   );
 });
@@ -89,11 +119,86 @@ test('mycaFormsTarget rejects an unusable base or form id', () => {
   assert.equal(mycaFormsTarget('https://my-communication.com', undefined), null);
 });
 
+test('formTokenStartedAtMs reads the render time and gives up on a token it cannot parse', () => {
+  assert.equal(formTokenStartedAtMs(formToken(1000)), 1_000_000);
+  assert.equal(formTokenStartedAtMs('token-abc'), null);
+  assert.equal(formTokenStartedAtMs(''), null);
+  assert.equal(formTokenStartedAtMs(Buffer.from('21|1000|oops|sig').toString('base64')), null);
+  assert.equal(formTokenStartedAtMs(Buffer.from('21|1000').toString('base64')), null);
+});
+
+test('submitDelayMs waits only for the rest of the minimum delay, capped and never negative', () => {
+  const minimum = FORM_MINIMUM_SUBMIT_SECONDS * 1000;
+
+  assert.equal(minimum, MAX_SUBMIT_DELAY_MS);
+  // Just rendered: the whole delay is still owed.
+  assert.equal(submitDelayMs(formToken(1000), 1_000_000), minimum);
+  // Half of it has passed.
+  assert.equal(submitDelayMs(formToken(1000), 1_001_000), 1000);
+  // Long enough: nothing to wait for.
+  assert.equal(submitDelayMs(formToken(1000), 1_030_000), 0);
+  // A clock behind the token's render time still waits, but no longer than the cap.
+  assert.equal(submitDelayMs(formToken(1000), 900_000), minimum);
+  // An unreadable token falls back to the full delay.
+  assert.equal(submitDelayMs('token-abc', 1_000_000), minimum);
+  // A larger configured minimum is still capped.
+  assert.equal(submitDelayMs(formToken(1000), 1_000_000, 30), MAX_SUBMIT_DELAY_MS);
+});
+
+test('a fresh form token holds the submit back by the minimum delay before posting', async () => {
+  const waits = [];
+  const order = [];
+  const result = await push({
+    now: () => 1_000_000,
+    sleep: async (ms) => {
+      waits.push(ms);
+      order.push(`sleep ${ms}`);
+    },
+    fetchImpl: async (_url, init) => {
+      order.push(String(init?.method));
+      return init?.method === 'GET' ? formOk(formToken(1000)) : jsonResponse({ success: true });
+    },
+  });
+
+  assert.deepEqual(result, { synced: true });
+  assert.deepEqual(waits, [2000]);
+  assert.deepEqual(order, ['GET', 'sleep 2000', 'POST']);
+});
+
+test('a token rendered long enough ago submits with no wait at all', async () => {
+  const waits = [];
+  const result = await push({
+    now: () => 1_030_000,
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+    fetchImpl: async (_url, init) =>
+      init?.method === 'GET' ? formOk(formToken(1000)) : jsonResponse({ success: true }),
+  });
+
+  assert.deepEqual(result, { synced: true });
+  assert.deepEqual(waits, []);
+});
+
+test('a token that cannot be read falls back to the full delay', async () => {
+  const waits = [];
+  const result = await push({
+    now: () => 1_000_000,
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+    fetchImpl: async (_url, init) =>
+      init?.method === 'GET' ? formOk('token-abc') : jsonResponse({ success: true }),
+  });
+
+  assert.deepEqual(result, { synced: true });
+  assert.deepEqual(waits, [2000]);
+});
+
 test('with no env the lead is submitted to the default form endpoint', async () => {
   const seen = [];
-  const result = await pushTelecomLeadToForm({
+  const result = await push({
     ...mycaFormsConfigFromEnv({}),
-    data: buildTelecomFormSubmission(lead),
     fetchImpl: async (url, init) => {
       seen.push(`${init?.method} ${url}`);
       return init?.method === 'GET' ? formOk() : jsonResponse({ success: true });
@@ -109,12 +214,11 @@ test('with no env the lead is submitted to the default form endpoint', async () 
 
 test('with env set the lead goes to the override endpoint', async () => {
   const seen = [];
-  const result = await pushTelecomLeadToForm({
+  const result = await push({
     ...mycaFormsConfigFromEnv({
       MYCA_FORMS_API_BASE: 'https://staging.example.com',
       MYCA_KIDS_FORM_ID: '7',
     }),
-    data: buildTelecomFormSubmission(lead),
     fetchImpl: async (url, init) => {
       seen.push(`${init?.method} ${url}`);
       return init?.method === 'GET' ? formOk() : jsonResponse({ success: true });
@@ -130,10 +234,7 @@ test('with env set the lead goes to the override endpoint', async () => {
 
 test('a successful submit sends the form token and every mapped field', async () => {
   const bodies = [];
-  const result = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const result = await push({
     meta: { landing_page: '/kids/landing/telecom', utm_source: 'meta' },
     fetchImpl: async (_url, init) => {
       if (init?.method === 'POST') bodies.push(JSON.parse(String(init.body)));
@@ -143,7 +244,7 @@ test('a successful submit sends the form token and every mapped field', async ()
 
   assert.deepEqual(result, { synced: true });
   assert.equal(bodies.length, 1);
-  assert.equal(bodies[0].form_token, 'token-abc');
+  assert.equal(bodies[0].form_token, formToken(1000));
   assert.deepEqual(bodies[0].data, buildTelecomFormSubmission(lead));
   assert.equal(bodies[0].meta.utm_source, 'meta');
   assert.equal(bodies[0]._anti_spam.honeypot, '');
@@ -151,10 +252,8 @@ test('a successful submit sends the form token and every mapped field', async ()
 
 test('an unusable config is skipped without any network call', async () => {
   let called = false;
-  const result = await pushTelecomLeadToForm({
+  const result = await push({
     base: 'my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
     fetchImpl: async () => {
       called = true;
       return jsonResponse({ success: true });
@@ -166,35 +265,23 @@ test('an unusable config is skipped without any network call', async () => {
 });
 
 test('form fetch and submit failures come back as a reason instead of throwing', async () => {
-  const fetchFail = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const fetchFail = await push({
     fetchImpl: async () => new Response('nope', { status: 404 }),
   });
   assert.deepEqual(fetchFail, { synced: false, reason: 'form_fetch_http_404' });
 
-  const noToken = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const noToken = await push({
     fetchImpl: async () => jsonResponse({ success: true, data: {} }),
   });
   assert.deepEqual(noToken, { synced: false, reason: 'form_token_missing' });
 
-  const submitFail = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const submitFail = await push({
     fetchImpl: async (_url, init) =>
       init?.method === 'GET' ? formOk() : new Response('boom', { status: 500 }),
   });
   assert.deepEqual(submitFail, { synced: false, reason: 'submit_http_500' });
 
-  const networkFail = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const networkFail = await push({
     fetchImpl: async () => {
       throw new Error('offline');
     },
@@ -203,10 +290,7 @@ test('form fetch and submit failures come back as a reason instead of throwing',
 });
 
 test('an unconfirmed reply is reported instead of counting as synced', async () => {
-  const unconfirmed = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const unconfirmed = await push({
     fetchImpl: async (_url, init) =>
       init?.method === 'GET' ? formOk() : jsonResponse({ success: false }),
   });
@@ -215,21 +299,28 @@ test('an unconfirmed reply is reported instead of counting as synced', async () 
 });
 
 test('a slow backend gives up after the timeout instead of hanging', async () => {
-  const formTimeout = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const formTimeout = await push({
     fetchImpl: () => new Promise(() => {}),
     timeoutMs: 20,
   });
   assert.deepEqual(formTimeout, { synced: false, reason: 'timeout' });
 
-  const submitTimeout = await pushTelecomLeadToForm({
-    base: 'https://my-communication.com',
-    formId: '21',
-    data: buildTelecomFormSubmission(lead),
+  const submitTimeout = await push({
     fetchImpl: async (_url, init) => (init?.method === 'GET' ? formOk() : new Promise(() => {})),
     timeoutMs: 20,
   });
   assert.deepEqual(submitTimeout, { synced: false, reason: 'timeout' });
+});
+
+test('a failing wait does not stop the submit', async () => {
+  const result = await push({
+    now: () => 1_000_000,
+    sleep: async () => {
+      throw new Error('timer exploded');
+    },
+    fetchImpl: async (_url, init) =>
+      init?.method === 'GET' ? formOk(formToken(1000)) : jsonResponse({ success: true }),
+  });
+
+  assert.deepEqual(result, { synced: true });
 });
