@@ -1,123 +1,235 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  buildTelecomSheetPayload,
-  isSheetWebhookConfigured,
-  pushTelecomLeadToSheet,
+  buildTelecomFormSubmission,
+  MYCA_FORMS_API_BASE_DEFAULT,
+  MYCA_KIDS_FORM_ID_DEFAULT,
+  mycaFormsConfigFromEnv,
+  mycaFormsTarget,
+  pushTelecomLeadToForm,
   telecomLeadRequestSchema,
 } from './telecom-lead.ts';
 
-test('telecomLeadRequestSchema validates valid kids registration and rejects invalid age or email', () => {
-  const valid = telecomLeadRequestSchema.safeParse({
-    parentName: 'سارة العتيبي',
-    email: 'Sara@Example.com',
-    phone: '+966501234567',
-    childName: 'ليان',
-    childAge: 9,
-    courseSlug: 'telecom-for-kids',
-    courseTitle: 'هندسة الاتصالات المتكاملة للأطفال',
-  });
-  assert.equal(valid.success, true);
+const lead = telecomLeadRequestSchema.parse({
+  parentName: 'سارة العتيبي',
+  email: 'Sara@Example.com',
+  phone: '+966501234567',
+  childName: 'ليان',
+  childAge: 9,
+  courseSlug: 'telecom-for-kids',
+  courseTitle: 'هندسة الاتصالات المتكاملة للأطفال',
+});
 
-  const tooYoung = telecomLeadRequestSchema.safeParse({
-    parentName: 'سارة العتيبي',
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function formOk() {
+  return jsonResponse({ success: true, data: { form_token: 'token-abc' } });
+}
+
+test('telecomLeadRequestSchema validates a kids registration and rejects a bad age or email', () => {
+  assert.equal(telecomLeadRequestSchema.safeParse({ ...lead }).success, true);
+
+  assert.equal(
+    telecomLeadRequestSchema.safeParse({ ...lead, childAge: 5 }).success,
+    false,
+  );
+  assert.equal(
+    telecomLeadRequestSchema.safeParse({ ...lead, email: 'not-an-email' }).success,
+    false,
+  );
+});
+
+test('buildTelecomFormSubmission maps the lead onto the form fields', () => {
+  assert.deepEqual(buildTelecomFormSubmission(lead), {
+    full_name: 'سارة العتيبي',
+    phone: '+966501234567',
     email: 'sara@example.com',
-    phone: '+966501234567',
-    childAge: 5,
-    courseTitle: 'هندسة الاتصالات',
+    child_name: 'ليان',
+    child_age: 9,
+    contact_consent: true,
+    course_slug: 'telecom-for-kids',
   });
-  assert.equal(tooYoung.success, false);
-
-  const badEmail = telecomLeadRequestSchema.safeParse({
-    parentName: 'سارة العتيبي',
-    email: 'not-an-email',
-    phone: '+966501234567',
-    childAge: 10,
-    courseTitle: 'هندسة الاتصالات',
-  });
-  assert.equal(badEmail.success, false);
 });
 
-test('buildTelecomSheetPayload normalizes email and maps all sheet columns', () => {
-  const parsed = telecomLeadRequestSchema.parse({
-    parentName: 'خالد السبيعي',
-    email: 'Khaled@Example.COM',
-    phone: '+966555000111',
-    childName: 'عمر',
-    childAge: 11,
-    courseSlug: 'telecom-for-kids',
-    courseTitle: 'هندسة الاتصالات المتكاملة للأطفال',
-    landingPage: '/kids/landing/telecom',
-    utmSource: 'meta',
-    utmMedium: 'cpc',
-    utmCampaign: 'kids-launch',
-  });
+test('mycaFormsConfigFromEnv falls back to the built-in defaults when no env is set', () => {
+  const expected = { base: MYCA_FORMS_API_BASE_DEFAULT, formId: MYCA_KIDS_FORM_ID_DEFAULT };
 
-  const payload = buildTelecomSheetPayload(
-    parsed,
-    'tk_123',
-    '2026-12-29T18:00:00.000Z',
-    'top-secret',
+  assert.deepEqual(mycaFormsConfigFromEnv({}), expected);
+  assert.deepEqual(
+    mycaFormsConfigFromEnv({ MYCA_FORMS_API_BASE: '  ', MYCA_KIDS_FORM_ID: '' }),
+    expected,
   );
-
-  assert.equal(payload.submission_id, 'tk_123');
-  assert.equal(payload.email, 'khaled@example.com');
-  assert.equal(payload.child_age, 11);
-  assert.equal(payload.utm_source, 'meta');
-  assert.equal(payload.secret, 'top-secret');
+  assert.equal(expected.base, 'https://my-communication.com');
+  assert.equal(expected.formId, '21');
 });
 
-test('isSheetWebhookConfigured requires https url and non-empty secret', () => {
-  assert.equal(isSheetWebhookConfigured('https://script.google.com/macros/s/abc/exec', 'sec'), true);
-  assert.equal(isSheetWebhookConfigured('http://script.google.com/macros/s/abc/exec', 'sec'), false);
-  assert.equal(isSheetWebhookConfigured('https://script.google.com/macros/s/abc/exec', ''), false);
-  assert.equal(isSheetWebhookConfigured(undefined, 'sec'), false);
-});
-
-test('pushTelecomLeadToSheet handles skipped, confirmed, http error, and network failure safely', async () => {
-  const samplePayload = buildTelecomSheetPayload(
-    telecomLeadRequestSchema.parse({
-      parentName: 'نورة',
-      email: 'noura@example.com',
-      phone: '+966501112223',
-      childAge: 8,
-      courseTitle: 'هندسة الاتصالات المتكاملة للأطفال',
+test('mycaFormsConfigFromEnv lets the env override the defaults', () => {
+  assert.deepEqual(
+    mycaFormsConfigFromEnv({
+      MYCA_FORMS_API_BASE: 'https://staging.example.com/',
+      MYCA_KIDS_FORM_ID: '7',
     }),
-    'tk_456',
-    '2026-12-29T18:00:00.000Z',
-    'sec',
+    { base: 'https://staging.example.com/', formId: '7' },
   );
+});
 
-  const skipped = await pushTelecomLeadToSheet({
-    url: undefined,
-    secret: undefined,
-    payload: samplePayload,
+test('mycaFormsTarget rejects an unusable base or form id', () => {
+  assert.deepEqual(mycaFormsTarget('https://my-communication.com/', '21'), {
+    base: 'https://my-communication.com',
+    formId: '21',
   });
-  assert.deepEqual(skipped, { synced: false, skipped: true, reason: 'not_configured' });
+  assert.equal(mycaFormsTarget('my-communication.com', '21'), null);
+  assert.equal(mycaFormsTarget('https://my-communication.com', 'kids'), null);
+  assert.equal(mycaFormsTarget(undefined, '21'), null);
+  assert.equal(mycaFormsTarget('https://my-communication.com', undefined), null);
+});
 
-  const okResult = await pushTelecomLeadToSheet({
-    url: 'https://script.google.com/macros/s/abc/exec',
-    secret: 'sec',
-    payload: samplePayload,
-    fetchImpl: async () => new Response(JSON.stringify({ ok: true }), { status: 200 }),
+test('with no env the lead is submitted to the default form endpoint', async () => {
+  const seen = [];
+  const result = await pushTelecomLeadToForm({
+    ...mycaFormsConfigFromEnv({}),
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async (url, init) => {
+      seen.push(`${init?.method} ${url}`);
+      return init?.method === 'GET' ? formOk() : jsonResponse({ success: true });
+    },
   });
-  assert.deepEqual(okResult, { synced: true });
 
-  const httpFail = await pushTelecomLeadToSheet({
-    url: 'https://script.google.com/macros/s/abc/exec',
-    secret: 'sec',
-    payload: samplePayload,
-    fetchImpl: async () => new Response('fail', { status: 500 }),
+  assert.deepEqual(result, { synced: true });
+  assert.deepEqual(seen, [
+    'GET https://my-communication.com/api/v1/forms/21',
+    'POST https://my-communication.com/api/v1/forms/21/submit',
+  ]);
+});
+
+test('with env set the lead goes to the override endpoint', async () => {
+  const seen = [];
+  const result = await pushTelecomLeadToForm({
+    ...mycaFormsConfigFromEnv({
+      MYCA_FORMS_API_BASE: 'https://staging.example.com',
+      MYCA_KIDS_FORM_ID: '7',
+    }),
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async (url, init) => {
+      seen.push(`${init?.method} ${url}`);
+      return init?.method === 'GET' ? formOk() : jsonResponse({ success: true });
+    },
   });
-  assert.deepEqual(httpFail, { synced: false, reason: 'http_500' });
 
-  const networkFail = await pushTelecomLeadToSheet({
-    url: 'https://script.google.com/macros/s/abc/exec',
-    secret: 'sec',
-    payload: samplePayload,
+  assert.deepEqual(result, { synced: true });
+  assert.deepEqual(seen, [
+    'GET https://staging.example.com/api/v1/forms/7',
+    'POST https://staging.example.com/api/v1/forms/7/submit',
+  ]);
+});
+
+test('a successful submit sends the form token and every mapped field', async () => {
+  const bodies = [];
+  const result = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    meta: { landing_page: '/kids/landing/telecom', utm_source: 'meta' },
+    fetchImpl: async (_url, init) => {
+      if (init?.method === 'POST') bodies.push(JSON.parse(String(init.body)));
+      return init?.method === 'GET' ? formOk() : jsonResponse({ success: true });
+    },
+  });
+
+  assert.deepEqual(result, { synced: true });
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].form_token, 'token-abc');
+  assert.deepEqual(bodies[0].data, buildTelecomFormSubmission(lead));
+  assert.equal(bodies[0].meta.utm_source, 'meta');
+  assert.equal(bodies[0]._anti_spam.honeypot, '');
+});
+
+test('an unusable config is skipped without any network call', async () => {
+  let called = false;
+  const result = await pushTelecomLeadToForm({
+    base: 'my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async () => {
+      called = true;
+      return jsonResponse({ success: true });
+    },
+  });
+
+  assert.deepEqual(result, { synced: false, skipped: true, reason: 'not_configured' });
+  assert.equal(called, false);
+});
+
+test('form fetch and submit failures come back as a reason instead of throwing', async () => {
+  const fetchFail = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async () => new Response('nope', { status: 404 }),
+  });
+  assert.deepEqual(fetchFail, { synced: false, reason: 'form_fetch_http_404' });
+
+  const noToken = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async () => jsonResponse({ success: true, data: {} }),
+  });
+  assert.deepEqual(noToken, { synced: false, reason: 'form_token_missing' });
+
+  const submitFail = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async (_url, init) =>
+      init?.method === 'GET' ? formOk() : new Response('boom', { status: 500 }),
+  });
+  assert.deepEqual(submitFail, { synced: false, reason: 'submit_http_500' });
+
+  const networkFail = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
     fetchImpl: async () => {
       throw new Error('offline');
     },
   });
   assert.deepEqual(networkFail, { synced: false, reason: 'network_error' });
+});
+
+test('an unconfirmed reply is reported instead of counting as synced', async () => {
+  const unconfirmed = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async (_url, init) =>
+      init?.method === 'GET' ? formOk() : jsonResponse({ success: false }),
+  });
+
+  assert.deepEqual(unconfirmed, { synced: false, reason: 'unconfirmed' });
+});
+
+test('a slow backend gives up after the timeout instead of hanging', async () => {
+  const formTimeout = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: () => new Promise(() => {}),
+    timeoutMs: 20,
+  });
+  assert.deepEqual(formTimeout, { synced: false, reason: 'timeout' });
+
+  const submitTimeout = await pushTelecomLeadToForm({
+    base: 'https://my-communication.com',
+    formId: '21',
+    data: buildTelecomFormSubmission(lead),
+    fetchImpl: async (_url, init) => (init?.method === 'GET' ? formOk() : new Promise(() => {})),
+    timeoutMs: 20,
+  });
+  assert.deepEqual(submitTimeout, { synced: false, reason: 'timeout' });
 });
