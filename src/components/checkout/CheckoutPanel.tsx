@@ -84,12 +84,15 @@ export function CheckoutPanel({
   tabbyReturn,
   initialGateway = null,
   stacked = false,
+  showCoupon = true,
 }: {
   tabbyReturn: TabbyReturn | null;
   /** The method the visitor already picked (the landing page's pay step). */
   initialGateway?: GatewayName | null;
   /** One column, for a narrow slot such as a landing page's booking column. */
   stacked?: boolean;
+  /** Landings have no coupons: hide the coupon field on their checkout step. */
+  showCoupon?: boolean;
 }) {
   const grid = stacked ? 'grid grid-cols-1 gap-6' : CHECKOUT_GRID;
   const { data: me, isPending: meLoading } = useMe();
@@ -405,7 +408,7 @@ export function CheckoutPanel({
           couponCode={cart.couponCode}
           onApplyCoupon={(code) => cart.setCoupon(code)}
           onRemoveCoupon={() => cart.setCoupon(null)}
-          showCoupon
+          showCoupon={showCoupon}
           isPricing={isPricing}
           status={
             preview.isError ? (
@@ -730,7 +733,7 @@ export function CheckoutPanel({
           if (!locked) cart.setCoupon(null);
         }}
         couponDisabled={pay.isPending || locked}
-        showCoupon
+        showCoupon={showCoupon}
         isPricing={visiblePricing}
         status={
           <>

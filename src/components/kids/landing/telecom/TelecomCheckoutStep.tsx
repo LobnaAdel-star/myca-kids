@@ -217,7 +217,7 @@ export function TelecomCheckoutStep({ registrant, onEditDetails }: TelecomChecko
         </form>
       ) : (
         <div className="rounded-2xl border border-[var(--neutral-200)] bg-card p-4 sm:p-5">
-          <CheckoutPanel tabbyReturn={null} stacked />
+          <CheckoutPanel tabbyReturn={null} stacked showCoupon={false} />
         </div>
       )}
     </div>
