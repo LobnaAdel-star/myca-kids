@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { courseRedirectTarget, isInCategorySet, isKidsPath, kidsCourseHref, kidsCoursesHref, kidsLearnHref, kidsPath, learnRedirectTarget, subtreeIds } from './routing.ts';
+import {
+  courseRedirectTarget,
+  isInCategorySet,
+  isKidsPath,
+  kidsCourseHref,
+  kidsCoursesHref,
+  kidsLandingHref,
+  kidsLearnHref,
+  kidsPath,
+  kidsTelecomAboutHref,
+  kidsTelecomLandingHref,
+  learnRedirectTarget,
+  subtreeIds,
+} from './routing.ts';
 
 const tree = [
   { id: 1, children: [{ id: 2, children: [{ id: 3 }] }] },
@@ -17,6 +30,12 @@ test('kidsLearnHref maps the course root and a lesson', () => {
   assert.equal(kidsLearnHref('telecom', null), '/kids/learn/telecom');
   assert.equal(kidsLearnHref('telecom', '7'), '/kids/learn/telecom/7');
   assert.equal(kidsLearnHref('telecom', 'lesson/1'), '/kids/learn/telecom/lesson%2F1');
+});
+
+test('kidsLandingHref maps landing slugs under /kids/landing', () => {
+  assert.equal(kidsTelecomLandingHref(), '/kids/landing/telecom');
+  assert.equal(kidsTelecomAboutHref(), '/kids/landing/telecom/about');
+  assert.equal(kidsLandingHref('ai kids'), '/kids/landing/ai%20kids');
 });
 
 test('subtreeIds collects the root and its descendants only', () => {

@@ -1,0 +1,228 @@
+[data-telecom-landing] {
+  --telecom-page-bg: var(--neutral-50);
+  --telecom-hero-top: var(--brand-100);
+  --telecom-hero-bottom: var(--neutral-50);
+  --telecom-sky-btn: var(--brand-200);
+  --telecom-sky-btn-hover: var(--brand-300);
+  --telecom-callout-bg: var(--accent-100);
+  --telecom-reg-side-bg: var(--brand-100);
+  --telecom-graph-bg: var(--brand-50);
+  --telecom-matrix-bg: var(--neutral-950);
+  --telecom-matrix-off-border: var(--neutral-700);
+  --telecom-matrix-on: var(--accent-500);
+  --telecom-dot-line: var(--brand-300);
+  --telecom-s1: #b79ced;
+  --telecom-s2: #7bc97b;
+  --telecom-s3: #4fc3e8;
+  --telecom-s4: #f279a6;
+  --telecom-wifi-main: #ee5f8a;
+  --telecom-wifi-highlight: #ff9ab8;
+  --telecom-wa: #25d366;
+  --telecom-wrong-bg: #fce7ef;
+  --telecom-wrong-border: #9f2957;
+  --telecom-wrong-text: #8b1e49;
+  --telecom-success-text: var(--success-700);
+  --telecom-card-shadow: 0 10px 30px rgb(16 47 68 / 0.08);
+  --telecom-pill-shadow: 0 6px 20px rgb(16 47 68 / 0.1);
+}
+
+.telecom-hero-surface {
+  background: linear-gradient(180deg, var(--telecom-hero-top) 0%, var(--telecom-hero-bottom) 100%);
+}
+
+.telecom-card {
+  background: var(--card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--telecom-card-shadow);
+  border: 1px solid rgb(222 235 242 / 0.7);
+}
+
+.telecom-btn-yellow {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-500);
+  color: var(--neutral-950);
+  font-weight: 700;
+  padding-inline: 24px;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.telecom-btn-yellow:hover {
+  background: var(--accent-600);
+}
+
+.telecom-btn-yellow:active {
+  background: var(--accent-700);
+}
+
+.telecom-btn-yellow:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.telecom-btn-sky {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-full);
+  background: var(--telecom-sky-btn);
+  color: var(--neutral-950);
+  font-weight: 700;
+  padding-inline: 24px;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.telecom-btn-sky:hover {
+  background: var(--telecom-sky-btn-hover);
+}
+
+.telecom-btn-sky:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.telecom-node-ring {
+  box-shadow: 0 0 0 6px var(--card), 0 6px 16px rgb(16 47 68 / 0.12);
+}
+
+@keyframes telecom-cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -4px, 0);
+  }
+}
+
+@keyframes telecom-cloud-drift-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-12px, -3px, 0);
+  }
+}
+
+@keyframes telecom-robot-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(-1.4deg);
+  }
+}
+
+@keyframes telecom-star-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) scale(1.08) rotate(8deg);
+  }
+}
+
+.telecom-cloud-drift {
+  animation: telecom-cloud-drift 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.telecom-cloud-drift-slow {
+  animation: telecom-cloud-drift-reverse 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.telecom-robot-float {
+  animation: telecom-robot-float 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.telecom-star-float {
+  animation: telecom-star-float 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes telecom-path-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+
+@keyframes telecom-packet-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+.telecom-path-dots {
+  animation: telecom-path-flow 1.8s linear infinite;
+}
+
+.telecom-path-packet {
+  animation: telecom-packet-flow 4.5s linear infinite;
+}
+
+@keyframes telecom-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes telecom-antenna-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.telecom-wa-ring {
+  animation: telecom-pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.telecom-bot-ring {
+  animation: telecom-pulse-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s infinite;
+}
+
+.telecom-antenna-dot {
+  animation: telecom-antenna-glow 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-telecom-landing] *,
+  [data-telecom-landing] *::before,
+  [data-telecom-landing] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

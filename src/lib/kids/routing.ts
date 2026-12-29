@@ -26,6 +26,18 @@ export function kidsLearnHref(courseSlug: string, lessonId: string | null): stri
   return lessonId === null ? base : `${base}/${encodeURIComponent(lessonId)}`;
 }
 
+export function kidsLandingHref(slug: string): string {
+  return kidsPath(`/landing/${encodeURIComponent(slug)}`);
+}
+
+export function kidsTelecomLandingHref(): string {
+  return kidsLandingHref('telecom');
+}
+
+export function kidsTelecomAboutHref(): string {
+  return `${kidsTelecomLandingHref()}/about`;
+}
+
 export function subtreeIds(nodes: readonly CategoryNode[], rootId: string): Set<string> {
   const ids = new Set<string>();
 
