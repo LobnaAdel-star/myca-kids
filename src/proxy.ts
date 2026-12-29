@@ -47,7 +47,7 @@ const AD_PIXEL_SOURCES = [
   'https://www.googletagmanager.com https://td.doubleclick.net https://stats.g.doubleclick.net https://googleads.g.doubleclick.net https://ad.doubleclick.net',
   'https://www.google.com https://www.google.com.eg https://www.googleadservices.com',
   'https://connect.facebook.net https://www.facebook.com https://graph.facebook.com',
-  'https://demo-1.conversionsapigateway.com https://mpc-prod-21-1053047382554.us-central1.run.app https://mpc-pilot-2-s6uit34pua-ue.a.run.app',
+  'https://demo-1.conversionsapigateway.com https://mpc-prod-21-1053047382554.us-central1.run.app https://mpc-prod-23-s6uit34pua-ue.a.run.app https://mpc-pilot-2-s6uit34pua-ue.a.run.app',
   'https://analytics.tiktok.com https://analytics-ipv6.tiktok.com',
   'https://tr.snapchat.com https://sc-static.net',
   'https://static.ads-twitter.com https://analytics.twitter.com https://t.co',
@@ -65,7 +65,7 @@ function connectSources(): string {
     'https://api-m.paypal.com https://api-m.sandbox.paypal.com',
     'https://checkout.tabby.ai https://api.tabby.ai https://meter.checkout.tabby.ai',
     'https://checkout.tabby.sa https://widgets.tabby.sa',
-    'https://widget.agentic-bot.tech https://api.agentic-bot.tech',
+    'https://widget.agentic-bot.tech https://api.agentic-bot.tech wss://api.agentic-bot.tech',
   ].filter((source): source is string => Boolean(source));
   return `connect-src ${[...new Set(sources)].join(' ')}`;
 }
@@ -95,7 +95,7 @@ function buildCsp(nonce: string): string {
     ].join(' '),
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://www.facebook.com",
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
