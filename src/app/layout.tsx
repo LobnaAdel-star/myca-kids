@@ -110,6 +110,12 @@ export default async function RootLayout({
           </TooltipProvider>
           <DeferredPopupHost />
         </Providers>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script
+          src="https://widget.agentic-bot.tech/widget.js"
+          data-site-id="site_pqelAUWm78aJ86CNhTdqXVtD"
+          nonce={nonce}
+        />
       </body>
     </html>
   );

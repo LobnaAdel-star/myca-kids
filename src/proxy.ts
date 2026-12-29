@@ -65,6 +65,7 @@ function connectSources(): string {
     'https://api-m.paypal.com https://api-m.sandbox.paypal.com',
     'https://checkout.tabby.ai https://api.tabby.ai https://meter.checkout.tabby.ai',
     'https://checkout.tabby.sa https://widgets.tabby.sa',
+    'https://widget.agentic-bot.tech https://api.agentic-bot.tech',
   ].filter((source): source is string => Boolean(source));
   return `connect-src ${[...new Set(sources)].join(' ')}`;
 }
@@ -90,7 +91,7 @@ function buildCsp(nonce: string): string {
       'https://js.stripe.com https://hooks.stripe.com',
       'https://www.paypal.com https://www.sandbox.paypal.com https://c.paypal.com',
       'https://checkout.tabby.ai https://checkout.tabby.sa',
-      'https://api.agentic-bot.tech',
+      'https://api.agentic-bot.tech https://widget.agentic-bot.tech',
     ].join(' '),
     "object-src 'none'",
     "base-uri 'self'",

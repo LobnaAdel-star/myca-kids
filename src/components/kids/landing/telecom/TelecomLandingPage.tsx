@@ -134,7 +134,7 @@ export function TelecomLandingPage() {
       data-telecom-landing
       className="flex min-h-screen flex-1 flex-col bg-[var(--telecom-page-bg)] text-foreground"
     >
-      <TelecomHeader activePage="about" onOpenLogin={() => setLoginOpen(true)} />
+      <TelecomHeader />
 
       <TelecomHero
         completedStations={completedStations}
@@ -261,7 +261,7 @@ export function TelecomLandingPage() {
         onGoToRegistration={() => scrollToElement('register')}
       />
 
-      <EnrollmentSection onOpenCourseInfo={() => setCourseInfoOpen(true)} />
+      <EnrollmentSection onGoToRegistration={() => scrollToElement('register')} />
 
       <RegistrationSection />
 

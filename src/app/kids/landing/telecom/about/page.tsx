@@ -1,13 +1,6 @@
-import type { Metadata } from 'next';
-import { TelecomLandingPage } from '@/components/kids/landing/telecom/TelecomLandingPage';
-import { telecomLandingMessages as m } from '@/lib/kids/messages/telecom-landing';
-import { kidsPageMetadata } from '@/lib/kids/seo';
-
-export const metadata: Metadata = {
-  ...kidsPageMetadata('/landing/telecom/about', m.metaTitle),
-  description: m.metaDescription,
-};
+import { redirect } from 'next/navigation';
+import { kidsTelecomLandingHref } from '@/lib/kids/routing';
 
 export default function KidsTelecomAboutLandingRoute() {
-  return <TelecomLandingPage />;
+  redirect(`${kidsTelecomLandingHref()}#about-course`);
 }

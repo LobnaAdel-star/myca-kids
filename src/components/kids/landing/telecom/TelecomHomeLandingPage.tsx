@@ -3,6 +3,7 @@
 import {
   BookOpen,
   Calendar,
+  Check,
   ChevronDown,
   HelpCircle,
   Laptop,
@@ -13,12 +14,17 @@ import {
   Users,
 } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { telecomLandingMessages as m } from '@/lib/kids/messages/telecom-landing';
-import { kidsTelecomAboutHref } from '@/lib/kids/routing';
-import { evaluateMiniDemo, extractAnchorId, type MiniDemoValidation } from '@/lib/kids/telecom-landing';
-import { RegistrationSection } from './EnrollmentAndRegistration';
+import {
+  evaluateMiniDemo,
+  extractAnchorId,
+  type MiniDemoValidation,
+  type StationNumber,
+} from '@/lib/kids/telecom-landing';
+import { CalloutBanner, RegistrationSection } from './EnrollmentAndRegistration';
+import { StationFour, StationOne, StationThree, StationTwo } from './StationCards';
+import { DEFAULT_TELECOM_COURSE_OFFER, type TelecomCourseOffer } from './TelecomCourseOffer';
 import { TelecomFloatingActions } from './TelecomFloatingActions';
 import { TelecomFooter } from './TelecomFooter';
 import { TelecomHeader } from './TelecomHeader';
@@ -30,8 +36,16 @@ import {
   MiniDemoIllustration,
   TELECOM_HOME_ASSETS,
 } from './TelecomHomeIllustrations';
-import { FamilyRobotIllustration, HeadingSparkles, TELECOM_ASSETS } from './TelecomIllustrations';
-import { CourseInfoModal, LoginNoticeModal } from './TelecomModals';
+import {
+  EnvelopeMarker,
+  FamilyRobotIllustration,
+  HeadingSparkles,
+  LightbulbIllustration,
+  PhonesPairIllustration,
+  PurplePhoneIllustration,
+  TELECOM_ASSETS,
+  TelecomTowerIllustration,
+} from './TelecomIllustrations';
 import './telecom.css';
 
 const DISCOVER_BG = {
@@ -48,6 +62,13 @@ const STEP_BADGE_BG = [
   'bg-[var(--telecom-s4)]',
 ] as const;
 
+const STATION_NODE_COLOR: Record<StationNumber, string> = {
+  1: 'bg-[var(--telecom-s1)]',
+  2: 'bg-[var(--telecom-s2)]',
+  3: 'bg-[var(--telecom-s3)]',
+  4: 'bg-[var(--telecom-s4)]',
+};
+
 const PARENT_ICONS = {
   age: Users,
   method: Laptop,
@@ -60,14 +81,97 @@ const FAQ_ICONS = {
   fit: HelpCircle,
 } as const;
 
-export function TelecomHomeLandingPage() {
-  const [courseInfoOpen, setCourseInfoOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+function StationNodeBadge({ station, completed }: { station: StationNumber; completed: boolean }) {
+  return (
+    <span
+      aria-label={`المحطة ${station}${completed ? ' مكتملة' : ''}`}
+      className={`telecom-node-ring inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-[var(--neutral-950)] ${
+        completed ? 'bg-[var(--accent-500)]' : STATION_NODE_COLOR[station]
+      }`}
+    >
+      {completed ? <Check aria-hidden="true" className="size-5 stroke-[3]" /> : station}
+    </span>
+  );
+}
+
+interface StationRowProps {
+  station: StationNumber;
+  completed: boolean;
+  cardPosition: 'start' | 'end';
+  card: React.ReactNode;
+  illustration: React.ReactNode;
+}
+
+function StationRow({ station, completed, cardPosition, card, illustration }: StationRowProps) {
+  const isCardStart = cardPosition === 'start';
+
+  return (
+    <div id={`station-${station}`} className="relative scroll-mt-24">
+      <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-8">
+        <div className="flex items-start gap-4 lg:hidden">
+          <div className="flex flex-col items-center pt-2">
+            <StationNodeBadge station={station} completed={completed} />
+          </div>
+          <div className="flex flex-1 flex-col gap-5">
+            <div className="flex justify-center">{illustration}</div>
+            {card}
+          </div>
+        </div>
+
+        <div className="hidden lg:block">{isCardStart ? card : illustration}</div>
+        <div className="hidden justify-center lg:flex">
+          <StationNodeBadge station={station} completed={completed} />
+        </div>
+        <div className="hidden lg:block">{isCardStart ? illustration : card}</div>
+      </div>
+    </div>
+  );
+}
+
+export interface TelecomHomeLandingPageProps {
+  course?: TelecomCourseOffer;
+}
+
+export function TelecomHomeLandingPage({
+  course = DEFAULT_TELECOM_COURSE_OFFER,
+}: TelecomHomeLandingPageProps) {
   const [sender, setSender] = useState('');
   const [path, setPath] = useState('');
   const [receiver, setReceiver] = useState('');
   const [demoResult, setDemoResult] = useState<MiniDemoValidation | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [journeyMessage, setJourneyMessage] = useState<string>(m.journey.defaultMessage);
+  const [completedStations, setCompletedStations] = useState<Set<StationNumber>>(() => new Set());
+
+  const scrollToElement = useCallback((id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const markCompleted = useCallback((station: StationNumber) => {
+    setCompletedStations((prev) => {
+      if (prev.has(station)) return prev;
+      const next = new Set(prev);
+      next.add(station);
+      return next;
+    });
+  }, []);
+
+  const handleSelectStation = useCallback(
+    (station: StationNumber) => {
+      scrollToElement(`station-${station}`);
+    },
+    [scrollToElement],
+  );
+
+  const handleSendMessage = useCallback(
+    (nextMessage: string) => {
+      setJourneyMessage(nextMessage);
+      markCompleted(1);
+    },
+    [markCompleted],
+  );
 
   useEffect(() => {
     const anchorId = extractAnchorId(window.location.hash);
@@ -93,9 +197,9 @@ export function TelecomHomeLandingPage() {
       data-telecom-landing
       className="flex min-h-screen flex-1 flex-col bg-[var(--telecom-page-bg)] text-foreground"
     >
-      <TelecomHeader activePage="home" onOpenLogin={() => setLoginOpen(true)} />
+      <TelecomHeader />
 
-      <section id="overview" className="telecom-hero-surface pb-10 pt-6 lg:pb-14 lg:pt-10">
+      <section id="overview" className="telecom-hero-surface scroll-mt-24 pb-10 pt-6 lg:pb-14 lg:pt-10">
         <div className="kids-frame kids-frame--wide grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
           <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-start">
             <span className="inline-flex min-h-[36px] items-center rounded-full bg-[var(--brand-200)] px-5 text-sm font-extrabold text-[var(--neutral-950)]">
@@ -114,18 +218,19 @@ export function TelecomHomeLandingPage() {
             <div className="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row">
               <button
                 type="button"
-                onClick={() => setCourseInfoOpen(true)}
+                onClick={() => scrollToElement('register')}
                 className="telecom-btn-yellow min-h-[48px] w-full px-8 text-base sm:w-auto"
               >
                 {m.home.primaryCta}
               </button>
-              <Link
-                href={kidsTelecomAboutHref()}
+              <button
+                type="button"
+                onClick={() => scrollToElement('about-course')}
                 className="telecom-btn-sky min-h-[48px] w-full px-8 text-base sm:w-auto"
               >
                 <PlayCircle aria-hidden="true" className="size-5" />
                 {m.home.secondaryCta}
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -162,7 +267,7 @@ export function TelecomHomeLandingPage() {
         </ul>
       </section>
 
-      <section id="lab" className="bg-[var(--brand-100)]/75 py-12 lg:py-16">
+      <section id="lab" className="scroll-mt-24 bg-[var(--brand-100)]/75 py-12 lg:py-16">
         <div className="kids-frame kids-frame--wide grid items-center gap-8 lg:grid-cols-2 lg:gap-10">
           <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-start">
             <HeadingSparkles>
@@ -293,7 +398,124 @@ export function TelecomHomeLandingPage() {
         </div>
       </section>
 
-      <section id="plan" className="kids-frame kids-frame--wide py-12 lg:py-16">
+      <section id="about-course" className="kids-frame kids-frame--wide relative scroll-mt-24 py-12 lg:py-16">
+        <div className="mb-8 flex flex-col items-center gap-2 text-center">
+          <HeadingSparkles>
+            <h2 className="text-[length:var(--font-size-h2)] font-extrabold text-[var(--neutral-950)]">
+              {m.journey.title}
+            </h2>
+          </HeadingSparkles>
+          <p className="max-w-xl text-sm text-muted-foreground">{m.journey.subtitle}</p>
+        </div>
+
+        <div className="mb-8 flex justify-start ps-1 lg:justify-center lg:ps-0">
+          <EnvelopeMarker message={journeyMessage} />
+        </div>
+
+        <div className="relative">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 8 600"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 start-4 top-0 h-full w-2 lg:hidden"
+            fill="none"
+          >
+            <line
+              x1="4"
+              y1="0"
+              x2="4"
+              y2="600"
+              stroke="var(--telecom-dot-line)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="1 14"
+              vectorEffect="non-scaling-stroke"
+              className="telecom-path-dots"
+            />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 1200"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 left-1/2 top-0 hidden h-full w-28 -translate-x-1/2 lg:block"
+            fill="none"
+          >
+            <path
+              d="M 60 0 C 104 120, 104 180, 60 300 C 16 420, 16 480, 60 600 C 104 720, 104 780, 60 900 C 16 1020, 16 1080, 60 1200"
+              stroke="var(--telecom-dot-line)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="1 14"
+              vectorEffect="non-scaling-stroke"
+              className="telecom-path-dots"
+            />
+            <path
+              d="M 60 0 C 104 120, 104 180, 60 300 C 16 420, 16 480, 60 600 C 104 720, 104 780, 60 900 C 16 1020, 16 1080, 60 1200"
+              stroke="var(--accent-500)"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray="1 219"
+              vectorEffect="non-scaling-stroke"
+              className="telecom-path-packet"
+            />
+          </svg>
+
+          <div className="relative z-10 flex flex-col gap-12 lg:gap-16">
+            <StationRow
+              station={1}
+              completed={completedStations.has(1)}
+              cardPosition="start"
+              card={
+                <StationOne
+                  message={journeyMessage}
+                  completed={completedStations.has(1)}
+                  onSendMessage={handleSendMessage}
+                />
+              }
+              illustration={<PhonesPairIllustration message={journeyMessage} />}
+            />
+
+            <StationRow
+              station={2}
+              completed={completedStations.has(2)}
+              cardPosition="end"
+              card={
+                <StationTwo
+                  message={journeyMessage}
+                  completed={completedStations.has(2)}
+                  onComplete={() => markCompleted(2)}
+                />
+              }
+              illustration={<PurplePhoneIllustration />}
+            />
+
+            <StationRow
+              station={3}
+              completed={completedStations.has(3)}
+              cardPosition="start"
+              card={<StationThree message={journeyMessage} onComplete={() => markCompleted(3)} />}
+              illustration={<TelecomTowerIllustration />}
+            />
+
+            <StationRow
+              station={4}
+              completed={completedStations.has(4)}
+              cardPosition="end"
+              card={<StationFour onComplete={() => markCompleted(4)} />}
+              illustration={<LightbulbIllustration />}
+            />
+          </div>
+        </div>
+
+        <CalloutBanner
+          completedStations={completedStations}
+          onGoToStation={handleSelectStation}
+          onGoToRegistration={() => scrollToElement('register')}
+        />
+      </section>
+
+      <section id="plan" className="kids-frame kids-frame--wide scroll-mt-24 py-12 lg:py-16">
         <div className="mb-10 text-center">
           <HeadingSparkles>
             <h2 className="text-[length:var(--font-size-h2)] font-extrabold text-[var(--neutral-950)]">
@@ -335,7 +557,7 @@ export function TelecomHomeLandingPage() {
         </ol>
       </section>
 
-      <section id="tracks" className="kids-frame kids-frame--wide py-10 lg:py-14">
+      <section id="tracks" className="kids-frame kids-frame--wide scroll-mt-24 py-10 lg:py-14">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-start">
             <HeadingSparkles>
@@ -362,7 +584,7 @@ export function TelecomHomeLandingPage() {
 
             <button
               type="button"
-              onClick={() => setCourseInfoOpen(true)}
+              onClick={() => scrollToElement('register')}
               className="telecom-btn-sky mt-1 min-h-[46px] px-8 text-sm"
             >
               {m.home.parents.cta}
@@ -427,9 +649,7 @@ export function TelecomHomeLandingPage() {
         </div>
       </section>
 
-      <RegistrationSection />
-
-      <section className="kids-frame kids-frame--wide pb-12 pt-2 lg:pb-16">
+      <section className="kids-frame kids-frame--wide pb-8 pt-2 lg:pb-12">
         <div
           dir="ltr"
           className="relative mx-auto max-w-5xl overflow-hidden rounded-[36px] bg-gradient-to-b from-[var(--brand-500)] to-[var(--brand-800)] px-6 py-10 text-center text-white shadow-lg sm:rounded-[48px] md:px-12 md:py-12"
@@ -481,7 +701,7 @@ export function TelecomHomeLandingPage() {
             </h2>
             <button
               type="button"
-              onClick={() => setCourseInfoOpen(true)}
+              onClick={() => scrollToElement('register')}
               className="telecom-btn-yellow min-h-[48px] px-10 text-base shadow-md"
             >
               {m.home.bottomCta.cta}
@@ -490,19 +710,11 @@ export function TelecomHomeLandingPage() {
         </div>
       </section>
 
+      <RegistrationSection course={course} />
+
       <TelecomFooter />
 
       <TelecomFloatingActions />
-
-      <CourseInfoModal open={courseInfoOpen} onOpenChange={setCourseInfoOpen} />
-      <LoginNoticeModal
-        open={loginOpen}
-        onOpenChange={setLoginOpen}
-        onExploreCourse={() => {
-          const element = document.getElementById('benefits');
-          element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-      />
     </div>
   );
 }
