@@ -418,7 +418,7 @@ export function RegistrationSection({ course = DEFAULT_TELECOM_COURSE_OFFER }: R
                 <legend className="text-sm font-bold text-[var(--neutral-950)]">
                   {m.registration.childAgeLabel}
                 </legend>
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <div className="grid grid-cols-7 gap-1 pt-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                   {m.registration.ages.map((age) => {
                     const selected = childAge === age;
                     return (
@@ -429,8 +429,8 @@ export function RegistrationSection({ course = DEFAULT_TELECOM_COURSE_OFFER }: R
                         aria-pressed={selected}
                         className={
                           selected
-                            ? 'inline-flex size-11 items-center justify-center rounded-full bg-[var(--brand-700)] text-sm font-extrabold text-white transition-colors'
-                            : 'inline-flex size-11 items-center justify-center rounded-full border border-[var(--neutral-300)] bg-card text-sm font-bold text-[var(--neutral-950)] transition-colors hover:border-[var(--brand-500)] hover:bg-[var(--brand-50)]'
+                            ? 'inline-flex aspect-square w-full items-center justify-center rounded-full bg-[var(--brand-700)] text-sm font-extrabold text-white transition-colors sm:size-11 sm:w-auto'
+                            : 'inline-flex aspect-square w-full items-center justify-center rounded-full border border-[var(--neutral-300)] bg-card text-sm font-bold text-[var(--neutral-950)] transition-colors hover:border-[var(--brand-500)] hover:bg-[var(--brand-50)] sm:size-11 sm:w-auto'
                         }
                       >
                         {age}

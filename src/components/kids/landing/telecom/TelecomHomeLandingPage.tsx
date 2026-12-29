@@ -108,12 +108,12 @@ function StationRow({ station, completed, cardPosition, card, illustration }: St
   return (
     <div id={`station-${station}`} className="relative scroll-mt-24">
       <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-8">
-        <div className="flex items-start gap-4 lg:hidden">
-          <div className="flex flex-col items-center pt-2">
+        <div className="flex min-w-0 items-start gap-4 lg:hidden">
+          <div className="flex shrink-0 flex-col items-center pt-2">
             <StationNodeBadge station={station} completed={completed} />
           </div>
-          <div className="flex flex-1 flex-col gap-5">
-            <div className="flex justify-center">{illustration}</div>
+          <div className="flex min-w-0 flex-1 flex-col gap-5">
+            <div className="flex min-w-0 justify-center">{illustration}</div>
             {card}
           </div>
         </div>
