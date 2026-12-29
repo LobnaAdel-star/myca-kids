@@ -204,6 +204,7 @@ export function RegistrationSection({ course = DEFAULT_TELECOM_COURSE_OFFER }: R
       childAge: childAge ?? 8,
       courseSlug: course.slug,
       courseTitle: course.title,
+      contactConsent: consent,
       landingPage: pathname,
       utmSource: utm.utmSource,
       utmMedium: utm.utmMedium,

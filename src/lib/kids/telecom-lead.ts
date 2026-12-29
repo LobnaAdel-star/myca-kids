@@ -13,6 +13,7 @@ export const telecomLeadRequestSchema = z.object({
   childAge: z.number().int().min(6).max(12),
   courseSlug: z.string().trim().min(1).max(120).default('telecom-for-kids'),
   courseTitle: z.string().trim().min(1).max(200),
+  contactConsent: z.literal(true),
   landingPage: z.string().trim().max(300).optional().default('/kids/landing/telecom'),
   utmSource: z.string().trim().max(120).optional().default(''),
   utmMedium: z.string().trim().max(120).optional().default(''),
@@ -21,6 +22,13 @@ export const telecomLeadRequestSchema = z.object({
 });
 
 export type TelecomLeadRequest = z.infer<typeof telecomLeadRequestSchema>;
+
+/**
+ * The form's minimum submit delay: the backend rejects a submit that arrives sooner than this after
+ * the form was rendered (FORM_SPAM_BLOCKED). A registration is never held back longer than the cap.
+ */
+export const FORM_MINIMUM_SUBMIT_SECONDS = 2;
+export const MAX_SUBMIT_DELAY_MS = 2000;
 
 /** The my-communication form that stores kids landing leads. */
 export const MYCA_FORMS_API_BASE_DEFAULT = 'https://my-communication.com';
@@ -43,7 +51,7 @@ export function buildTelecomFormSubmission(input: TelecomLeadRequest): TelecomFo
     email: input.email.toLowerCase(),
     child_name: input.childName,
     child_age: input.childAge,
-    contact_consent: true,
+    contact_consent: input.contactConsent,
     course_slug: input.courseSlug,
   };
 }
@@ -73,10 +81,41 @@ export function mycaFormsTarget(
   return { base: normalizedBase, formId: normalizedFormId };
 }
 
+/**
+ * When the form was rendered, from its token (`base64(formId|issued|started|signature)`, seconds).
+ * Null when the token cannot be read, so the caller falls back to the full delay.
+ */
+export function formTokenStartedAtMs(token: string): number | null {
+  const parts = Buffer.from(token, 'base64').toString('utf8').split('|');
+  if (parts.length !== 4) return null;
+  const started = Number(parts[2]);
+  if (!Number.isInteger(started) || started <= 0) return null;
+  return started * 1000;
+}
+
+/**
+ * How long to wait before submitting: what is left of the minimum submit delay, never more than the
+ * cap, and nothing at all once enough time has passed.
+ */
+export function submitDelayMs(
+  token: string,
+  nowMs: number,
+  minimumSeconds: number = FORM_MINIMUM_SUBMIT_SECONDS,
+): number {
+  const cap = Math.max(0, Math.min(Math.floor(minimumSeconds * 1000), MAX_SUBMIT_DELAY_MS));
+  const startedAt = formTokenStartedAtMs(token);
+  if (startedAt === null) return cap;
+  return Math.max(0, Math.min(cap, startedAt + cap - nowMs));
+}
+
 export interface LeadPushResult {
   synced: boolean;
   skipped?: boolean;
   reason?: string;
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** Aborts the request and gives up after `timeoutMs`, so a slow backend can never hang the response. */
@@ -118,8 +157,20 @@ export async function pushTelecomLeadToForm(params: {
   meta?: Record<string, string>;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  minimumSubmitSeconds?: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
 }): Promise<LeadPushResult> {
-  const { data, meta, fetchImpl = fetch, timeoutMs = 8000 } = params;
+  const {
+    data,
+    meta,
+    fetchImpl = fetch,
+    timeoutMs = 8000,
+    minimumSubmitSeconds = FORM_MINIMUM_SUBMIT_SECONDS,
+    now = Date.now,
+    sleep = defaultSleep,
+  } = params;
+
   const target = mycaFormsTarget(params.base, params.formId);
   if (!target) {
     return { synced: false, skipped: true, reason: 'not_configured' };
@@ -148,6 +199,11 @@ export async function pushTelecomLeadToForm(params: {
     formToken = token;
   } catch (error: unknown) {
     return { synced: false, reason: isTimeoutError(error) ? 'timeout' : 'network_error' };
+  }
+
+  const delayMs = submitDelayMs(formToken, now(), minimumSubmitSeconds);
+  if (delayMs > 0) {
+    await sleep(delayMs).catch(() => undefined);
   }
 
   try {
