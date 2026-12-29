@@ -8,8 +8,14 @@ test('suppresses popups on paths for individual bootcamp and course landings', (
   }
 });
 
+test('suppresses popups on kids landing paths', () => {
+  for (const path of ['/kids/landing/telecom', '/kids/landing/telecom/', '/kids/landing/telecom/about']) {
+    assert.equal(isLandingPath(path), true, path);
+  }
+});
+
 test('preserves popups on catalogues, normal courses and unrelated paths', () => {
-  for (const path of [null, '/consultations', '/consultation/extra', '/bootcamps', '/bootcamps/', '/bootcamps/example/register', '/courses', '/courses/example', '/courses/example/landing/extra', '/en/courses/example/landing']) {
+  for (const path of [null, '/consultations', '/consultation/extra', '/bootcamps', '/bootcamps/', '/bootcamps/example/register', '/courses', '/courses/example', '/courses/example/landing/extra', '/en/courses/example/landing', '/kids', '/kids/landing', '/kids/courses']) {
     assert.equal(isLandingPath(path), false, String(path));
   }
 });
