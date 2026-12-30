@@ -25,21 +25,21 @@ function readSavedPreference(): string | null {
   return null;
 }
 
-/** undefined = nothing cached yet, null = cached "no country". */
-function readCachedCountry(): string | null | undefined {
+/** undefined = nothing usable cached, so ask again. */
+function readCachedCountry(): string | undefined {
   try {
     const raw = window.sessionStorage.getItem(SESSION_KEY);
     if (raw === null) return undefined;
     const upper = raw.trim().toUpperCase();
-    return ISO_COUNTRY.test(upper) ? upper : null;
+    return ISO_COUNTRY.test(upper) ? upper : undefined;
   } catch {
     return undefined;
   }
 }
 
-function cacheCountry(country: string | null): void {
+function cacheCountry(country: string): void {
   try {
-    window.sessionStorage.setItem(SESSION_KEY, country ?? '');
+    window.sessionStorage.setItem(SESSION_KEY, country);
   } catch {
     // Private mode: one lookup per page view instead of per session.
   }
@@ -55,9 +55,10 @@ function afterHydration(run: () => void): void {
 }
 
 /**
- * Swaps the displayed currency to the visitor's own once, in the browser.
- * The server always renders USD, so cached HTML stays identical for everyone;
- * this only ever runs client-side and never writes the currency cookie.
+ * Applies the visitor's currency in the browser when the server could not resolve one
+ * (it renders from the CDN country header and the saved cookie first). Only a real country
+ * is cached, so a lookup that came back empty is retried on the next load, and the saved
+ * currency cookie is never written here.
  */
 export function CountryCurrency(): null {
   const { base, code, options, setCurrencyTransient, source } = useCurrency();
@@ -81,7 +82,7 @@ export function CountryCurrency(): null {
       apply(saved, 'preference');
       return;
     }
-    if (source === 'preference') return;
+    if (source !== 'default') return;
 
     const cached = readCachedCountry();
     if (cached !== undefined) {
@@ -102,7 +103,7 @@ export function CountryCurrency(): null {
           ? ((data as { country: string }).country).trim().toUpperCase()
           : '';
         const country = ISO_COUNTRY.test(raw) ? raw : null;
-        cacheCountry(country);
+        if (country) cacheCountry(country);
         apply(currencyForCountry(country), 'geo');
       })
       .catch(() => {

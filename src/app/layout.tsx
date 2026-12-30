@@ -9,6 +9,8 @@ import { ClarityScript } from '@/lib/analytics/ClarityScript';
 import { GtmScript } from '@/lib/analytics/GtmScript';
 import { DEFER_LANDING_TRACKERS_HEADER } from '@/lib/analytics/trackerLoader';
 import { baseCurrency, getDisplayCurrencies, type DisplayCurrencyList } from '@/lib/api';
+import { CURRENCY_COOKIE } from '@/lib/currency/constants';
+import { cookieValue, countryFromHeaders, resolveInitialCurrency } from '@/lib/currency/resolve';
 import { serverHttp } from '@/lib/api/http.server';
 import { getSeoDefaults, getSiteSettings, imageUrl } from '@/lib/cms';
 import { MetaPixel } from '@/lib/metaPixel/MetaPixel';
@@ -53,7 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function resolveCurrency(): Promise<CurrencyBootstrap> {
+async function resolveCurrency(
+  requestHeaders: { get(name: string): string | null },
+): Promise<CurrencyBootstrap> {
   let list: DisplayCurrencyList | null = null;
   try {
     list = await getDisplayCurrencies((method, path, options) =>
@@ -65,20 +69,23 @@ async function resolveCurrency(): Promise<CurrencyBootstrap> {
 
   const base = (list?.baseCurrency ?? baseCurrency()).toUpperCase();
   const currencies = list?.currencies ?? [];
-  const fallback = currencies.some((currency) => currency.code.toUpperCase() === 'USD')
-    ? 'USD'
-    : base;
-  return { code: fallback, source: 'default', base, currencies };
+  const { code, source } = resolveInitialCurrency({
+    saved: cookieValue(requestHeaders.get('cookie'), CURRENCY_COOKIE),
+    country: countryFromHeaders((name) => requestHeaders.get(name)),
+    priced: currencies.map((currency) => currency.code),
+    base,
+  });
+  return { code, source, base, currencies };
 }
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [currency, chrome, settings, requestHeaders] = await Promise.all([
-    resolveCurrency(),
+  const requestHeaders = await headers();
+  const [currency, chrome, settings] = await Promise.all([
+    resolveCurrency(requestHeaders),
     getSiteChrome(),
     getSiteSettings(),
-    headers(),
   ]);
   const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const locale = parseLocale(requestHeaders.get(LOCALE_HEADER));
