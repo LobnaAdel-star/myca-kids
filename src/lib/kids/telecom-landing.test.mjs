@@ -22,6 +22,7 @@ const {
   isQuizAnswerCorrect,
   isRouteComplete,
   isRouteEdgeActive,
+  miniDemoSelectionLine,
   nextIncompleteStation,
   nextRouteCandidates,
   sanitizeKidMessage,
@@ -97,11 +98,11 @@ test('nextIncompleteStation returns lowest unfinished station or null when all d
 test('buildCourseInfoMessage formats selected topics cleanly', () => {
   assert.equal(
     buildCourseInfoMessage(['المواعيد والمدة', 'طريقة الدراسة']),
-    'السلام عليكم، حاب أعرف تفاصيل كورس هندسة الاتصالات للأطفال.\nمحتاج أعرف عن:\n- المواعيد والمدة\n- طريقة الدراسة\nشكرًا.',
+    'السلام عليكم، حاب أعرف تفاصيل كورس الاتصالات المتكاملة للأطفال.\nمحتاج أعرف عن:\n- المواعيد والمدة\n- طريقة الدراسة\nشكرًا.',
   );
   assert.equal(
     buildCourseInfoMessage([]),
-    'السلام عليكم، حاب أعرف تفاصيل كورس هندسة الاتصالات للأطفال.\nشكرًا.',
+    'السلام عليكم، حاب أعرف تفاصيل كورس الاتصالات المتكاملة للأطفال.\nشكرًا.',
   );
 });
 
@@ -169,7 +170,7 @@ test('buildRegistrationMessage produces a structured Arabic request', () => {
     childAge: 8,
     consent: true,
   });
-  assert.match(message, /هندسة الاتصالات للأطفال/);
+  assert.match(message, /كورس الاتصالات المتكاملة للأطفال/);
   assert.match(message, /سارة العتيبي/);
   assert.match(message, /0512345678/);
   assert.match(message, /ليان/);
@@ -201,6 +202,21 @@ test('evaluateMiniDemo validates missing fields in order and succeeds when compl
   }
 });
 
+test('miniDemoSelectionLine follows the current choices and keeps placeholders for empty ones', () => {
+  assert.equal(
+    miniDemoSelectionLine({ sender: '', path: '', receiver: '' }),
+    'مسارك: … ← … ← …',
+  );
+  assert.equal(
+    miniDemoSelectionLine({ sender: 'أنت', path: 'واي فاي', receiver: '' }),
+    'مسارك: أنت ← واي فاي ← …',
+  );
+  assert.equal(
+    miniDemoSelectionLine({ sender: 'أنت', path: 'قمر صناعي', receiver: 'صديقك' }),
+    'مسارك: أنت ← قمر صناعي ← صديقك',
+  );
+});
+
 test('extractAnchorId extracts section ids from hash links and returns null otherwise', () => {
   assert.equal(extractAnchorId('/kids/landing/telecom#what-you-learn'), 'what-you-learn');
   assert.equal(extractAnchorId('/kids/landing/telecom#faq'), 'faq');
@@ -212,7 +228,7 @@ test('buildTelecomWhatsAppHref builds a safe wa.me link with kids message and pa
   const href = buildTelecomWhatsAppHref({ pagePath: '/kids/landing/telecom' });
   assert.match(href, /^https:\/\/wa\.me\/962797435966\?text=/);
   const decoded = decodeURIComponent(href.split('?text=')[1] ?? '');
-  assert.match(decoded, /هندسة الاتصالات للأطفال/);
+  assert.match(decoded, /كورس الاتصالات المتكاملة للأطفال/);
   assert.match(decoded, /https:\/\/kids\.my-communication\.com\/kids\/landing\/telecom/);
 
   const customHref = buildTelecomWhatsAppHref({ customMessage: 'رسالة مخصصة' });
