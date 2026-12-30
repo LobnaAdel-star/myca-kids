@@ -86,7 +86,7 @@ export function nextIncompleteStation(completed: ReadonlySet<StationNumber>): St
 
 export function buildCourseInfoMessage(topics: readonly string[]): string {
   const cleanTopics = topics.map((topic) => topic.trim()).filter((topic) => topic.length > 0);
-  const header = 'السلام عليكم، حاب أعرف تفاصيل كورس هندسة الاتصالات للأطفال.';
+  const header = 'السلام عليكم، حاب أعرف تفاصيل كورس الاتصالات المتكاملة للأطفال.';
   if (cleanTopics.length === 0) {
     return `${header}\nشكرًا.`;
   }
@@ -123,7 +123,7 @@ export type TelecomRegistrationInput = z.infer<typeof telecomRegistrationSchema>
 
 export function buildRegistrationMessage(data: TelecomRegistrationInput): string {
   return [
-    'السلام عليكم، أرغب في تسجيل طفلي في كورس هندسة الاتصالات للأطفال:',
+    'السلام عليكم، أرغب في تسجيل طفلي في كورس الاتصالات المتكاملة للأطفال:',
     `- اسم ولي الأمر: ${data.parentName.trim()}`,
     `- رقم الواتساب: ${data.phone.trim()}`,
     `- اسم الطفل: ${data.childName.trim()}`,
@@ -174,6 +174,12 @@ export function evaluateMiniDemo(selection: MiniDemoSelection): MiniDemoValidati
   };
 }
 
+export function miniDemoSelectionLine(selection: MiniDemoSelection): string {
+  const { selectionEmpty, selectionLine } = telecomLandingMessages.home.miniDemo;
+  const pick = (value: string) => value.trim() || selectionEmpty;
+  return selectionLine(pick(selection.sender), pick(selection.path), pick(selection.receiver));
+}
+
 export function extractAnchorId(href: string): string | null {
   const hashIndex = href.indexOf('#');
   if (hashIndex === -1) return null;
@@ -199,7 +205,7 @@ export function buildTelecomWhatsAppHref(options?: {
     options?.customMessage?.trim() ||
     [
       'أهلًا يا أبطال اتصالاتي! 👋🚀',
-      'أتواصل معكم من صفحة: كورس هندسة الاتصالات للأطفال (من 6 إلى 12 سنة)',
+      'أتواصل معكم من صفحة: كورس الاتصالات المتكاملة للأطفال (من 6 إلى 12 سنة)',
       'حاب أعرف تفاصيل أكثر عن الكورس والمواعيد!',
       pageUrl,
     ].join('\n');

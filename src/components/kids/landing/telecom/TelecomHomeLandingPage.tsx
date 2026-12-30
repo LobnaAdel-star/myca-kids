@@ -19,6 +19,7 @@ import { telecomLandingMessages as m } from '@/lib/kids/messages/telecom-landing
 import {
   evaluateMiniDemo,
   extractAnchorId,
+  miniDemoSelectionLine,
   type MiniDemoValidation,
   type StationNumber,
 } from '@/lib/kids/telecom-landing';
@@ -207,9 +208,13 @@ export function TelecomHomeLandingPage({
             </span>
 
             <h1 className="text-[length:var(--font-size-h1)] font-extrabold leading-[1.15] text-[var(--neutral-950)] lg:text-[56px]">
-              <span className="block">{m.home.titleLead}</span>
-              <span className="block text-[var(--purple-600)]">{m.home.titleAccent}</span>
+              {m.home.titleName}
             </h1>
+
+            <p className="text-lg font-extrabold leading-snug sm:text-xl">
+              <span className="text-[var(--neutral-950)]">{m.home.sloganLead}</span>{' '}
+              <span className="text-[var(--purple-600)]">{m.home.sloganAccent}</span>
+            </p>
 
             <p className="max-w-lg text-base font-medium leading-relaxed text-[var(--neutral-700)] lg:text-lg">
               {m.home.subtitle}
@@ -394,6 +399,12 @@ export function TelecomHomeLandingPage({
 
           <div className="w-full">
             <MiniDemoIllustration active={demoSuccess} />
+            <p
+              aria-live="polite"
+              className="mt-3 text-center text-sm font-bold text-[var(--neutral-700)]"
+            >
+              {miniDemoSelectionLine({ sender, path, receiver })}
+            </p>
           </div>
         </div>
       </section>
